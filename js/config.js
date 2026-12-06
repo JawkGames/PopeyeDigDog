@@ -5,7 +5,7 @@
 import { deviceLanguage } from './lang/index.js';
 
 // Oyun sürümü (her değişiklikte artırılır; Android sürüm adı da buradan okunur)
-export const META = { surum: '1.1.0', ad: 'Popeye Dig Dog' };
+export const META = { surum: '1.2.0', ad: 'Popeye Dig Dog' };
 
 // ==================== REKLAM (AdMob) ====================
 export const AD_CONFIG = {
@@ -78,7 +78,7 @@ export const ENEMY_SPECS = {
 // Toprağın içinden geçiş: gözler zararsızdır; oyuncudan en az minDist kare uzaktaki bir tünelde ortaya çıkar,
 // çıkınca wait saniye yerinde bekler. first: bölüm başında ilk geçişten önceki ek süre.
 export const GHOST = { minDist: 2.6, wait: 0.9, first: 6 };
-export const FIRE = { range: 4.5, charge: 0.55, extend: 0.3, hold: 0.5, len: 3, cooldown: [3.5, 7] };
+export const FIRE = { range: 4.5, charge: 0.55, extend: 0.3, hold: 0.5, len: 2.1, cooldown: [3.5, 7] };
 
 // ==================== GÜÇLER ====================
 // mods: [1. kademe, 2. kademe, 3. kademe]. Reklamla alınan güç AD_TIER kademesindedir;

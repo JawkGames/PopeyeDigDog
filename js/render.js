@@ -209,8 +209,7 @@ export class Render {
     } else if (cheer) { view = 'front'; c.translate(0, -Math.abs(Math.sin(t * 9)) * 0.08); }
     else if (p.invuln > 0 && Math.floor(t * 14) % 2) c.globalAlpha = 0.45;
     if (view === 'side' && p.lookX < 0) c.scale(-1, 1);
-    c.translate(0, -0.05);
-    c.scale(1.15, 1.15);
+    c.scale(1.12, 1.12);
     drawPopeye(c, { view, walk: p.walkT, moving: p.moving, pumpT: p.pumpT, helmet: g.boosts.has('helmet'), time: t, dead: p.dead, cheer });
     c.restore();
     if (!p.dead && g.boosts.has('shield')) {
