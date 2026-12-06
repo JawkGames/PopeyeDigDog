@@ -1,7 +1,7 @@
 # Popeye Dig Dog — proje notları
 
 - Tür: klasik "toprağı kaz, düşmanı pompayla şişirip patlat, kaya düşür" oyunu; Popeye (1929) ve kendi düşmanlarımızla.
-- Motor: Phaser yok; saf JavaScript + Canvas 2D (ES modülleri, derleme adımı yok). **Tüm görseller kodla çizilir** (resim dosyası yok).
+- Motor: Phaser yok; saf JavaScript + Canvas 2D (ES modülleri, derleme adımı yok). Görseller kodla çizilir; `assets/sprites/` içinde resmi olan düşmanlar resimden çizilir (`js/sprites.js`).
 - Sürüm: `js/config.js` → `META.surum` (her değişiklikte artır; Android sürüm adı da buradan okunur).
 - Yatay oyun. Alan yüksekliği sabit (1 gökyüzü + 1 yeryüzü + 8 toprak satırı), genişlik ekran oranına göre 16–30 sütun (`render.viewCols`); alan ekranı doldurur.
 
@@ -67,6 +67,7 @@
 | click | interface/click-button-medium | düğmeler |
 
 ## Sürümler
+- v1.3.0: Resimli düşman altyapısı (`js/sprites.js`, `assets/sprites/sprites.json`, `tools/gorsel_hazirla.py`): kaydı olan düşman kare sayfasından, olmayan kodla çizilir. İlk deneme: ateş püskürten düşman (salamander) Codex'in ürettiği 4x3 sayfadan (yürüme / ateş / şişme); ham dosya `tools/kaynak/salamander_ham.png`.
 - v1.2.4: Geçit kuralı ilk haline döndü (yürüme / düşman: kollar toplamı 1 olunca açık; v1.2.1-1.2.2 eşiği kaldırıldı). Yalnızca zıpkın görünen boşluğa bakar (`world.lineClear`): yara yara gelip öbür tünelle birleşilen anda zıpkın aradan geçer.
 - v1.2.3: Göz olarak geçiş en az 2.5 kare yol alır (`GHOST.minTravel`); ince duvarın hemen öbür yanına atlamaz. Ortaya çıkınca bekleme 0.9 → 0.3 sn, tek sönüp yanma.
 - v1.2.2: Geçit kuralı tek yerde (`world.joined`): iki kazılmış kare arasında kolların toplamı ≥ 0.5 ise açık (yalnızca küçük çıkıntı kalmış). Sorgu anında bakıldığı için yarar yarmaz zıpkın atılır; hiç kazılmamış ince duvar kapalı kalır.
