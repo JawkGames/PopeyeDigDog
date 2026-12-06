@@ -1,179 +1,179 @@
 // Düşman çizimleri. Yeni düşman = DRAW tablosuna bir çizici + ENEMY_COLORS'a renk.
 // Şişme, ezilme, küçük boy gibi ortak hâller drawEnemy içinde tek yerde uygulanır.
 
-import { INK, LW, TAU, fs, ell, circ, rr, poly, blob, line, limb, shine, eye, tone } from './lib.js';
+import { INK, LW, TAU, fs, ell, circ, rr, poly, blob, line, limb, shine, eye, tone, vol, pEll, pBlob } from './lib.js';
 
 export const ENEMY_COLORS = {
-  mole: '#8a5a3c', salamander: '#f0642c', worm: '#f29bb5', beetle: '#5b7fa6', bat: '#7b4bb3',
+  mole: '#7a5a48', salamander: '#f0642c', worm: '#f29bb5', beetle: '#5b7fa6', bat: '#7b4bb3',
   slime: '#62d65c', slimelet: '#62d65c', crab: '#e24a3b', phantom: '#a5f2e4',
 };
 
 const DRAW = {
-  // Madenci köstebek
+  // Madenci köstebek: armut gövde, sivri pembe burun, kürek gibi pençeler, boncuk göz, baret
   mole(c, o, e) {
-    const w = Math.sin(o.anim * 9), col = ENEMY_COLORS.mole;
-    ell(c, -0.14, 0.33 + w * 0.02, 0.095, 0.05, '#e8a9a0', LW);
-    blob(c, [[-0.31, 0.12], [-0.27, -0.14], [0, -0.24], [0.24, -0.12], [0.3, 0.12], [0.2, 0.34], [-0.19, 0.35]], col);
-    ell(c, 0.03, 0.18, 0.17, 0.125, '#cfa075', 0);
-    ell(c, 0.25, 0.03, 0.13, 0.095, '#b98360', LW);
-    rr(c, 0.25, 0.09, 0.045, 0.055, 0.008, '#ffffff', LW * 0.6);
-    circ(c, 0.365, 0.0, 0.047, '#ff8fa3', LW * 0.8);
-    line(c, 0.2, 0.05, 0.08, 0.02, INK, 0.012);
-    line(c, 0.2, 0.08, 0.09, 0.09, INK, 0.012);
-    eye(c, 0.14, -0.07, 0.058 * e, 0.6, 0.1, e > 1 ? 0.3 : 0.5);
-    c.beginPath();
-    c.ellipse(-0.03, -0.11, 0.215, 0.17, -0.12, Math.PI, TAU);
-    c.closePath();
-    fs(c, '#f6c531');
-    line(c, -0.26, -0.085, 0.2, -0.14, '#d9a218', 0.045);
-    circ(c, 0.1, -0.23, 0.047, '#fff7c2', LW * 0.8);
-    ell(c, 0.17, 0.31 - w * 0.02, 0.105, 0.055, '#e8a9a0', LW);
-    for (let i = 0; i < 3; i++) line(c, 0.2 + i * 0.035, 0.3 - w * 0.02, 0.23 + i * 0.04, 0.35 - w * 0.02, '#ffffff', 0.016);
+    const w = Math.sin(o.anim * 9), col = '#7a5a48';
+    ell(c, -0.17, 0.37 + w * 0.02, 0.12, 0.055, '#eba79c', LW);
+    vol(c, pBlob([[-0.35, 0.2], [-0.31, -0.12], [-0.07, -0.31], [0.2, -0.21], [0.31, 0.05], [0.27, 0.31], [0, 0.41], [-0.27, 0.39]]), col, { x: -0.03, y: 0.04, r: 0.3 });
+    ell(c, 0.03, 0.21, 0.17, 0.15, '#dcb998', 0);
+    for (let i = 0; i < 3; i++) line(c, -0.2 + i * 0.03, -0.02 + i * 0.07, -0.26 + i * 0.03, 0.02 + i * 0.07, tone(col, -0.3), 0.014);
+    vol(c, pBlob([[0.1, -0.11], [0.33, -0.09], [0.47, 0.02], [0.34, 0.13], [0.12, 0.13]]), '#c8a087', { x: 0.28, y: 0.01, r: 0.13 });
+    rr(c, 0.27, 0.105, 0.05, 0.065, 0.01, '#ffffff', LW * 0.6);
+    circ(c, 0.445, 0.01, 0.056, '#ff7f9d', LW * 0.8);
+    circ(c, 0.43, -0.01, 0.016, '#ffffff', 0);
+    for (let i = 0; i < 3; i++) line(c, 0.3, 0.03 + i * 0.03, 0.16, -0.01 + i * 0.05, INK, 0.011);
+    circ(c, 0.15, -0.1, 0.04 * e, INK, 0);
+    circ(c, 0.14, -0.115, 0.014 * e, '#ffffff', 0);
+    line(c, 0.09, -0.17, 0.2, -0.155, INK, 0.026);
+    c.beginPath(); c.ellipse(-0.04, -0.13, 0.225, 0.18, -0.12, Math.PI, TAU); c.closePath(); fs(c, '#f6c531');
+    shine(c, -0.1, -0.24, 0.07, 0.03, 0.5, -0.4);
+    line(c, -0.28, -0.1, 0.21, -0.16, '#d9a218', 0.05);
+    circ(c, 0.09, -0.25, 0.05, '#fff7c2', LW * 0.8);
+    c.save(); c.translate(0.2, 0.31 - w * 0.03); c.rotate(-0.15 + w * 0.12);
+    for (let i = 0; i < 4; i++) poly(c, [[0.06 + i * 0.02, -0.05 + i * 0.03], [0.2 - i * 0.012, -0.03 + i * 0.035], [0.06 + i * 0.02, 0.0 + i * 0.03]], '#ffffff', LW * 0.6);
+    ell(c, 0, 0, 0.115, 0.075, '#eba79c', LW);
+    c.restore();
   },
 
-  // Ateş püskürten lav semenderi
+  // Ateş püskürten lav semenderi: kıvrık kuyruk, patlak göz, sırtta alev yelesi
   salamander(c, o, e) {
     const w = Math.sin(o.anim * 10), ch = o.charge || 0;
     const col = tone(ENEMY_COLORS.salamander, ch * 0.3);
-    blob(c, [[-0.2, 0.22], [-0.42, 0.14], [-0.48, -0.08 + w * 0.03], [-0.38, -0.17 + w * 0.03], [-0.33, 0.0], [-0.2, 0.02]], col);
-    ell(c, -0.15, 0.31 + w * 0.02, 0.075, 0.05, tone(col, -0.18), LW);
-    ell(c, 0.1, 0.31 - w * 0.02, 0.075, 0.05, tone(col, -0.18), LW);
-    for (let i = 0; i < 3; i++) poly(c, [[-0.2 + i * 0.12, 0.0], [-0.14 + i * 0.12, -0.15], [-0.08 + i * 0.12, -0.02]], '#ffcf40', LW * 0.8);
-    ell(c, -0.04, 0.12, 0.26, 0.185, col);
-    ell(c, -0.03, 0.21, 0.18, 0.075, '#ffd25e', 0);
-    ell(c, 0.2, -0.02, 0.2, 0.168, col);
-    circ(c, 0.08, 0.1, 0.022, tone(col, -0.25), 0);
-    circ(c, -0.1, 0.05, 0.028, tone(col, -0.25), 0);
+    vol(c, pBlob([[-0.18, 0.24], [-0.42, 0.2], [-0.5, -0.02 + w * 0.03], [-0.42, -0.22 + w * 0.03], [-0.3, -0.2 + w * 0.03], [-0.36, -0.04], [-0.3, 0.06], [-0.16, 0.04]]), col, { x: -0.36, y: 0.0, r: 0.14 });
+    for (const [x, ph] of [[-0.16, 1], [0.08, -1]]) {
+      limb(c, x, 0.24, x + 0.03 + ph * w * 0.03, 0.34, 0.07, tone(col, -0.15));
+      ell(c, x + 0.07 + ph * w * 0.03, 0.365, 0.085, 0.04, tone(col, -0.15), LW);
+    }
+    for (let i = 0; i < 4; i++) blob(c, [[-0.24 + i * 0.1, -0.02], [-0.22 + i * 0.1, -0.2 - (i % 2) * 0.04], [-0.12 + i * 0.1, -0.03]], i % 2 ? '#ffd23f' : '#ff9a1f', LW * 0.8);
+    vol(c, pEll(-0.05, 0.12, 0.27, 0.19), col, { x: -0.05, y: 0.12, r: 0.2 });
+    ell(c, -0.04, 0.22, 0.19, 0.08, '#ffd86a', 0);
+    for (const [x, y, r] of [[-0.14, 0.04, 0.03], [0.02, 0.0, 0.022], [-0.24, 0.12, 0.02]]) circ(c, x, y, r, tone(col, -0.28), 0);
+    vol(c, pBlob([[0.04, -0.16], [0.28, -0.2], [0.47, -0.06], [0.46, 0.09], [0.22, 0.16], [0.05, 0.1]]), col, { x: 0.25, y: -0.03, r: 0.18 });
     if (ch > 0) {
-      ell(c, 0.33, 0.045, 0.065, 0.03 + ch * 0.045, '#7a1c10', LW * 0.8);
-      ell(c, 0.36, 0.045, 0.03 + ch * 0.03, 0.015 + ch * 0.03, '#ffd34d', 0);
-    } else line(c, 0.25, 0.065, 0.39, 0.035, INK, 0.024);
-    circ(c, 0.365, -0.05, 0.012, INK, 0);
-    eye(c, 0.2, -0.085, 0.066 * e, 0.5, 0, 0.42, '#fff6c9');
-    line(c, 0.12, -0.175, 0.27, -0.125, INK, 0.032);
+      ell(c, 0.36, 0.06, 0.08, 0.03 + ch * 0.05, '#7a1c10', LW * 0.8);
+      ell(c, 0.4, 0.06, 0.03 + ch * 0.035, 0.015 + ch * 0.03, '#ffd34d', 0);
+    } else {
+      c.beginPath(); c.moveTo(0.2, 0.06); c.quadraticCurveTo(0.34, 0.12, 0.45, 0.04); c.lineWidth = 0.024; c.strokeStyle = INK; c.stroke();
+      poly(c, [[0.3, 0.09], [0.325, 0.14], [0.35, 0.085]], '#ffffff', LW * 0.5);
+    }
+    circ(c, 0.42, -0.06, 0.013, INK, 0);
+    eye(c, 0.2, -0.16, 0.085 * e, 0.5, 0.1, 0.4, '#fff6c9');
+    line(c, 0.1, -0.26, 0.27, -0.22, INK, 0.034);
   },
 
-  // Toprak solucanı
+  // Toprak solucanı: boğumlu gövde, kocaman gözler
   worm(c, o, e) {
     const col = ENEMY_COLORS.worm;
     for (let i = 0; i < 4; i++) {
-      const y = 0.16 + Math.sin(o.anim * 8 + i * 1.1) * 0.06;
-      circ(c, -0.3 + i * 0.13, y, 0.115 + i * 0.012, i % 2 ? col : tone(col, -0.16), LW);
+      const y = 0.17 + Math.sin(o.anim * 8 + i * 1.1) * 0.06, x = -0.31 + i * 0.13, r = 0.115 + i * 0.012;
+      vol(c, pEll(x, y, r, r), i % 2 ? col : tone(col, -0.14), { x, y, r });
     }
     const hy = 0.02 + Math.sin(o.anim * 8 + 4.4) * 0.04;
-    circ(c, 0.2, hy, 0.215, col);
-    shine(c, 0.12, hy - 0.11, 0.07, 0.04, 0.35, -0.4);
-    circ(c, 0.1, hy + 0.08, 0.04, '#ff7d9c', 0);
-    eye(c, 0.15, hy - 0.05, 0.072 * e, 0.5, 0.1, 0.5);
-    eye(c, 0.3, hy - 0.04, 0.066 * e, 0.5, 0.1, 0.5);
-    c.beginPath();
-    c.arc(0.25, hy + 0.06, 0.06, 0.2, 2.6);
-    c.lineWidth = 0.024; c.strokeStyle = INK; c.stroke();
-    line(c, 0.14, hy - 0.2, 0.1, hy - 0.28, INK, 0.02);
-    line(c, 0.22, hy - 0.21, 0.24, hy - 0.3, INK, 0.02);
+    vol(c, pEll(0.2, hy, 0.22, 0.215), col, { x: 0.2, y: hy, r: 0.22 });
+    circ(c, 0.08, hy + 0.09, 0.042, 'rgba(255,90,130,0.6)', 0);
+    eye(c, 0.15, hy - 0.06, 0.08 * e, 0.5, 0.15, 0.5);
+    eye(c, 0.31, hy - 0.05, 0.072 * e, 0.5, 0.15, 0.5);
+    c.beginPath(); c.arc(0.25, hy + 0.07, 0.065, 0.2, 2.6); c.lineWidth = 0.026; c.strokeStyle = INK; c.stroke();
+    for (const [x, a] of [[0.13, -0.5], [0.24, 0.2]]) { line(c, x, hy - 0.2, x + a * 0.1, hy - 0.31, INK, 0.02); circ(c, x + a * 0.1, hy - 0.32, 0.022, '#ffd23f', LW * 0.6); }
   },
 
-  // Zırhlı böcek (çok pompa ister)
+  // Zırhlı gergedan böceği (çok pompa ister)
   beetle(c, o, e) {
     const w = Math.sin(o.anim * 8), col = ENEMY_COLORS.beetle;
-    for (let i = 0; i < 3; i++) line(c, -0.2 + i * 0.17, 0.2, -0.24 + i * 0.17 + (i % 2 ? w : -w) * 0.04, 0.37, INK, 0.05);
-    circ(c, 0.27, 0.13, 0.135, '#2e3c50');
-    poly(c, [[0.29, 0.03], [0.47, -0.17], [0.4, 0.07]], '#e3e9ef');
-    c.beginPath();
-    c.ellipse(-0.03, 0.22, 0.33, 0.43, 0, Math.PI, TAU);
-    c.closePath();
-    fs(c, col);
-    c.save();
-    c.beginPath();
-    c.ellipse(-0.03, 0.22, 0.33, 0.43, 0, Math.PI, TAU);
-    c.clip();
-    ell(c, -0.03, 0.3, 0.33, 0.14, tone(col, -0.22), 0);
-    line(c, -0.03, -0.22, -0.03, 0.22, tone(col, -0.35), 0.022);
-    c.beginPath(); c.arc(-0.03, 0.22, 0.2, Math.PI, TAU); c.lineWidth = 0.018; c.strokeStyle = tone(col, -0.3); c.stroke();
+    for (let i = 0; i < 3; i++) {
+      const x = -0.2 + i * 0.17, k = (i % 2 ? w : -w) * 0.04;
+      line(c, x, 0.2, x - 0.03 + k, 0.3, INK, 0.05);
+      line(c, x - 0.03 + k, 0.3, x + 0.03 + k, 0.39, INK, 0.045);
+    }
+    vol(c, pEll(0.27, 0.13, 0.14, 0.14), '#33445c', { x: 0.27, y: 0.13, r: 0.14 });
+    blob(c, [[0.3, 0.04], [0.4, -0.06], [0.44, -0.24], [0.5, -0.2], [0.48, -0.02], [0.4, 0.1]], '#e6ecf2', LW);
+    const dome = (q) => { q.beginPath(); q.ellipse(-0.04, 0.23, 0.34, 0.45, 0, Math.PI, TAU); q.closePath(); };
+    vol(c, dome, col, { x: -0.04, y: 0.02, r: 0.3 });
+    c.save(); dome(c); c.clip();
+    line(c, -0.04, -0.24, -0.04, 0.23, tone(col, -0.38), 0.024);
+    c.beginPath(); c.arc(-0.04, 0.23, 0.22, Math.PI, TAU); c.lineWidth = 0.018; c.strokeStyle = tone(col, -0.3); c.stroke();
+    ell(c, 0.2, 0.2, 0.12, 0.3, tone(col, -0.3), 0);
     c.restore();
-    for (const [x, y] of [[-0.2, 0.05], [0.13, 0.05], [-0.03, -0.13]]) circ(c, x, y, 0.022, tone(col, 0.45), 0);
-    shine(c, -0.14, -0.08, 0.09, 0.04, 0.4, -0.6);
-    eye(c, 0.3, 0.09, 0.052 * e, 0.5, 0, 0.5);
-    line(c, 0.23, 0.01, 0.35, 0.05, INK, 0.03);
+    for (const [x, y] of [[-0.22, 0.06], [0.1, 0.06], [-0.04, -0.14]]) circ(c, x, y, 0.024, tone(col, 0.5), 0);
+    eye(c, 0.3, 0.1, 0.058 * e, 0.5, 0, 0.5);
+    line(c, 0.22, 0.02, 0.36, 0.06, INK, 0.032);
   },
 
   // Mağara yarasası (hızlı, kararsız)
   bat(c, o, e) {
-    const f = Math.sin(o.anim * 16), col = ENEMY_COLORS.bat, wing = '#5a3490';
+    const f = Math.sin(o.anim * 16), col = ENEMY_COLORS.bat, wing = '#57328c';
     for (const s of [-1, 1]) {
-      poly(c, [[s * 0.1, -0.02], [s * 0.46, -0.2 - f * 0.14], [s * 0.41, 0.03 - f * 0.05], [s * 0.31, 0.0], [s * 0.27, 0.13 - f * 0.02], [s * 0.17, 0.07], [s * 0.1, 0.15]], wing);
-      poly(c, [[s * 0.14, -0.1], [s * 0.17, -0.31], [s * 0.03, -0.16]], col);
-      poly(c, [[s * 0.13, -0.13], [s * 0.155, -0.25], [s * 0.07, -0.16]], '#ff9ac0', 0);
+      const tip = [s * 0.47, -0.2 - f * 0.14];
+      poly(c, [[s * 0.1, -0.04], tip, [s * 0.42, 0.04 - f * 0.05], [s * 0.32, 0.0], [s * 0.28, 0.14 - f * 0.02], [s * 0.18, 0.07], [s * 0.1, 0.16]], wing);
+      line(c, s * 0.1, -0.02, s * 0.32, 0.0, tone(wing, -0.4), 0.014);
+      line(c, s * 0.1, -0.02, s * 0.18, 0.07, tone(wing, -0.4), 0.014);
+      poly(c, [[s * 0.15, -0.1], [s * 0.19, -0.33], [s * 0.03, -0.17]], col);
+      poly(c, [[s * 0.14, -0.14], [s * 0.17, -0.26], [s * 0.07, -0.17]], '#ff9ac0', 0);
     }
-    ell(c, 0, 0.04, 0.175, 0.205, col);
-    ell(c, 0, 0.12, 0.09, 0.09, tone(col, 0.3), 0);
-    eye(c, -0.075, -0.03, 0.056 * e, 0, 0.2, 0.45, '#ffe45c');
-    eye(c, 0.075, -0.03, 0.056 * e, 0, 0.2, 0.45, '#ffe45c');
-    poly(c, [[-0.06, 0.08], [-0.035, 0.15], [-0.01, 0.08]], '#ffffff', LW * 0.6);
-    poly(c, [[0.01, 0.08], [0.035, 0.15], [0.06, 0.08]], '#ffffff', LW * 0.6);
-    line(c, -0.08, 0.075, 0.08, 0.075, INK, 0.022);
+    vol(c, pEll(0, 0.04, 0.185, 0.215), col, { x: 0, y: 0.04, r: 0.2 });
+    ell(c, 0, 0.14, 0.1, 0.09, tone(col, 0.32), 0);
+    for (let i = -1; i <= 1; i++) line(c, i * 0.04, -0.17, i * 0.06, -0.24, tone(col, -0.3), 0.022);
+    eye(c, -0.08, -0.03, 0.062 * e, 0.3, 0.2, 0.45, '#ffe45c');
+    eye(c, 0.08, -0.03, 0.062 * e, -0.3, 0.2, 0.45, '#ffe45c');
+    circ(c, 0, 0.04, 0.02, '#3a1d5c', 0);
+    line(c, -0.09, 0.085, 0.09, 0.085, INK, 0.022);
+    poly(c, [[-0.065, 0.09], [-0.04, 0.16], [-0.015, 0.09]], '#ffffff', LW * 0.6);
+    poly(c, [[0.015, 0.09], [0.04, 0.16], [0.065, 0.09]], '#ffffff', LW * 0.6);
   },
 
   // Balçık (patlayınca ikiye bölünür)
   slime(c, o, e) {
     const wob = Math.sin(o.anim * 6) * 0.03, col = ENEMY_COLORS.slime;
     c.save();
-    c.globalAlpha *= 0.93;
-    blob(c, [[-0.33, 0.36], [-0.36, 0.0 - wob], [-0.15, -0.28 + wob], [0.15, -0.28 + wob], [0.36, 0.0 - wob], [0.33, 0.36]], col);
+    c.globalAlpha *= 0.94;
+    vol(c, pBlob([[-0.34, 0.38], [-0.37, 0.0 - wob], [-0.15, -0.3 + wob], [0.15, -0.3 + wob], [0.37, 0.0 - wob], [0.34, 0.38]]), col, { x: 0, y: 0.04, r: 0.32 });
     c.restore();
-    ell(c, 0, 0.26, 0.25, 0.07, tone(col, -0.2), 0);
-    circ(c, -0.2, 0.14, 0.03, tone(col, 0.4), 0);
-    circ(c, 0.22, 0.08, 0.022, tone(col, 0.4), 0);
-    eye(c, -0.1, -0.03, 0.078 * e, 0.3, 0.2, 0.5);
-    eye(c, 0.1, -0.03, 0.078 * e, 0.3, 0.2, 0.5);
-    c.beginPath();
-    c.arc(0, 0.09, 0.07, 0.25, Math.PI - 0.25);
-    c.lineWidth = 0.026; c.strokeStyle = INK; c.stroke();
-    shine(c, -0.14, -0.14, 0.08, 0.04, 0.5, -0.6);
+    for (const [x, y, r] of [[-0.22, 0.16, 0.032], [0.24, 0.1, 0.024], [0.16, 0.24, 0.018]]) circ(c, x, y, r, tone(col, 0.45), 0);
+    eye(c, -0.1, -0.04, 0.085 * e, 0.3, 0.2, 0.5);
+    eye(c, 0.1, -0.04, 0.085 * e, 0.3, 0.2, 0.5);
+    c.beginPath(); c.arc(0, 0.09, 0.08, 0.2, Math.PI - 0.2); c.closePath(); c.fillStyle = '#1f5a26'; c.fill(); c.lineWidth = 0.022; c.strokeStyle = INK; c.stroke();
+    shine(c, -0.16, -0.17, 0.09, 0.04, 0.6, -0.6);
   },
 
   // Kıskaçlı yengeç (kendi tünelini kazar)
   crab(c, o, e) {
     const w = Math.sin(o.anim * 10), col = ENEMY_COLORS.crab;
     for (const s of [-1, 1]) {
-      for (let i = 0; i < 3; i++) limb(c, s * (0.12 + i * 0.05), 0.2, s * (0.2 + i * 0.08), 0.35 + (i % 2 ? w : -w) * 0.02, 0.03, '#b5352a', 0.02);
-      const cx = s * 0.33, cy = -0.03 + s * w * 0.02, open = 0.04 + (o.digging ? Math.abs(w) * 0.06 : 0.02);
-      limb(c, s * 0.2, 0.08, cx, cy + 0.07, 0.055, col);
-      circ(c, cx, cy, 0.128, col);
-      poly(c, [[cx - s * 0.03, cy - 0.01], [cx + s * 0.14, cy - 0.07 - open], [cx + s * 0.14, cy + 0.0]], '#6e1a13', 0);
-      shine(c, cx - s * 0.03, cy - 0.06, 0.04, 0.02, 0.4, -0.3);
-      limb(c, s * 0.08, 0.0, s * 0.1, -0.15, 0.035, col, 0.025);
-      eye(c, s * 0.1, -0.2, 0.062 * e, s * 0.2, 0.2, 0.5);
+      for (let i = 0; i < 3; i++) limb(c, s * (0.12 + i * 0.05), 0.2, s * (0.2 + i * 0.08), 0.36 + (i % 2 ? w : -w) * 0.02, 0.035, '#b5352a', 0.022);
+      const cx = s * 0.33, cy = -0.04 + s * w * 0.02, open = 0.04 + (o.digging ? Math.abs(w) * 0.07 : 0.02);
+      limb(c, s * 0.2, 0.08, cx, cy + 0.07, 0.06, col);
+      vol(c, pEll(cx, cy, 0.135, 0.13), col, { x: cx, y: cy, r: 0.13 });
+      poly(c, [[cx - s * 0.04, cy - 0.01], [cx + s * 0.115, cy - 0.035 - open], [cx + s * 0.125, cy + 0.01]], '#5e150f', 0);
+      limb(c, s * 0.08, 0.0, s * 0.1, -0.16, 0.038, col, 0.025);
+      eye(c, s * 0.1, -0.21, 0.068 * e, s * 0.2, 0.2, 0.5);
     }
-    ell(c, 0, 0.13, 0.265, 0.19, col);
-    ell(c, 0, 0.2, 0.19, 0.08, tone(col, 0.3), 0);
-    shine(c, -0.1, 0.03, 0.08, 0.035, 0.35, -0.3);
-    c.beginPath();
-    c.arc(0, 0.1, 0.06, 0.3, Math.PI - 0.3);
-    c.lineWidth = 0.024; c.strokeStyle = INK; c.stroke();
+    vol(c, pEll(0, 0.13, 0.275, 0.2), col, { x: 0, y: 0.13, r: 0.22 });
+    ell(c, 0, 0.22, 0.19, 0.075, tone(col, 0.32), 0);
+    for (const x of [-0.14, 0.14]) circ(c, x, 0.08, 0.02, tone(col, -0.3), 0);
+    c.beginPath(); c.arc(0, 0.1, 0.07, 0.3, Math.PI - 0.3); c.lineWidth = 0.026; c.strokeStyle = INK; c.stroke();
   },
 
   // Maden hayaleti (toprağın içinden süzülür)
   phantom(c, o, e) {
     const wv = o.anim * 5, col = ENEMY_COLORS.phantom;
     c.save();
-    c.globalAlpha *= o.buried ? 0.5 : 0.9;
+    c.globalAlpha *= o.buried ? 0.5 : 0.92;
     c.translate(0, Math.sin(o.anim * 3) * 0.03);
-    blob(c, [[-0.28, 0.3 + Math.sin(wv) * 0.03], [-0.31, -0.05], [-0.16, -0.31], [0.16, -0.31], [0.31, -0.05], [0.28, 0.3 + Math.sin(wv + 2) * 0.03],
-      [0.14, 0.2], [0.0, 0.32 + Math.sin(wv + 1) * 0.03], [-0.14, 0.2]], col);
-    ell(c, -0.1, -0.06, 0.05 * e, 0.072 * e, '#17323a', 0);
-    ell(c, 0.1, -0.06, 0.05 * e, 0.072 * e, '#17323a', 0);
-    circ(c, -0.09, -0.08, 0.016, '#ffffff', 0);
-    circ(c, 0.11, -0.08, 0.016, '#ffffff', 0);
-    ell(c, 0, 0.1, 0.04, 0.052, '#17323a', 0);
-    shine(c, -0.14, -0.2, 0.07, 0.035, 0.5, -0.6);
+    vol(c, pBlob([[-0.29, 0.31 + Math.sin(wv) * 0.03], [-0.32, -0.05], [-0.16, -0.33], [0.16, -0.33], [0.32, -0.05], [0.29, 0.31 + Math.sin(wv + 2) * 0.03],
+      [0.14, 0.2], [0.0, 0.33 + Math.sin(wv + 1) * 0.03], [-0.14, 0.2]]), col, { x: 0, y: -0.02, r: 0.3 });
+    ell(c, -0.1, -0.07, 0.055 * e, 0.08 * e, '#17323a', 0);
+    ell(c, 0.1, -0.07, 0.055 * e, 0.08 * e, '#17323a', 0);
+    circ(c, -0.085, -0.095, 0.02, '#ffffff', 0);
+    circ(c, 0.115, -0.095, 0.02, '#ffffff', 0);
+    ell(c, 0, 0.1, 0.045, 0.058, '#17323a', 0);
+    circ(c, -0.2, 0.04, 0.035, 'rgba(120,200,255,0.5)', 0);
     line(c, 0.24, 0.0, 0.31, 0.09, INK, 0.022);
     c.globalAlpha *= 0.35;
-    circ(c, 0.31, 0.15, 0.13, '#ffe36b', 0);
+    circ(c, 0.31, 0.15, 0.14, '#ffe36b', 0);
     c.restore();
     c.save();
     c.globalAlpha *= o.buried ? 0.6 : 1;
-    rr(c, 0.265, 0.09, 0.09, 0.115, 0.02, '#ffe36b', LW * 0.8);
+    rr(c, 0.262, 0.09, 0.095, 0.12, 0.02, '#ffe36b', LW * 0.8);
+    line(c, 0.262, 0.09, 0.357, 0.09, '#6b4a2b', 0.03);
     c.restore();
   },
 };

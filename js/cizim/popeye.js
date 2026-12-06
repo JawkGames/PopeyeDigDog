@@ -86,7 +86,8 @@ function side(c, o) {
   poly(c, [[-0.03, -0.045], [0.13, -0.005], [0.06, 0.075]], RED, LW * 0.7);
   circ(c, 0.1, 0.14, 0.018, '#ffd34d', 0);
   circ(c, 0.1, 0.21, 0.018, '#ffd34d', 0);
-  // baş: kafa + çıkık çene tek kütle
+  // baş: kafa + çıkık çene tek kütle (çizgi film oranı: iri baş)
+  c.save(); c.translate(0.01, -0.08); c.scale(1.15, 1.15); c.translate(0, 0.08);
   circ(c, -0.105, -0.185, 0.036, SKIN_D, LW);
   c.lineWidth = LW * 2; c.strokeStyle = INK;
   c.beginPath(); c.arc(0.005, -0.21, 0.152, 0, TAU); c.stroke();
@@ -118,14 +119,16 @@ function side(c, o) {
   }
   line(c, 0.085, -0.1, 0.17, -0.118, INK, 0.026);
   c.beginPath(); c.arc(0.07, -0.12, 0.045, 0.6, 2.0); c.lineWidth = 0.02; c.stroke();
+  circ(c, 0.04, -0.14, 0.03, 'rgba(240,120,110,0.45)', 0);
   cap(c, o, -0.012, -0.335, -0.13);
+  c.restore();
   // ön kol + pompa tabancası
   limb(c, 0.02, 0.035, 0.055, 0.13, 0.085, NAVY);
   gun(c, 0.22 - k * 0.03, 0.115, 0, k);
-  ell(c, 0.125 - k * 0.02, 0.155, 0.108, 0.078, SKIN, LW, -0.12);
+  ell(c, 0.125 - k * 0.02, 0.16, 0.128, 0.094, SKIN, LW, -0.12);
   shine(c, 0.1 - k * 0.02, 0.125, 0.05, 0.02, 0.3, -0.12);
   anchor(c, 0.12 - k * 0.02, 0.16, 1);
-  circ(c, 0.235 - k * 0.03, 0.15, 0.06, SKIN, LW);
+  circ(c, 0.245 - k * 0.03, 0.15, 0.068, SKIN, LW);
   line(c, 0.2 - k * 0.03, 0.14, 0.255 - k * 0.03, 0.14, tone(SKIN, -0.3), 0.014);
 }
 
@@ -145,11 +148,12 @@ function front(c, o) {
   for (const s of [-1, 1]) {
     const ay = o.cheer ? -0.06 : 0.13, fy = o.cheer ? -0.2 - Math.abs(Math.sin((o.time || 0) * 10)) * 0.04 : 0.235 + (s > 0 ? k * 0.02 : 0);
     limb(c, s * 0.15, 0.03, s * 0.2, o.cheer ? 0.0 : 0.09, 0.08, NAVY);
-    ell(c, s * 0.215, ay, 0.075, 0.105, SKIN, LW, s * 0.12);
+    ell(c, s * 0.225, ay, 0.085, 0.115, SKIN, LW, s * 0.12);
     if (s < 0) anchor(c, s * 0.215, ay, 1);
     circ(c, s * (o.cheer ? 0.23 : 0.19), fy, 0.058, SKIN, LW);
   }
   // baş
+  c.save(); c.translate(0, -0.08); c.scale(1.15, 1.15); c.translate(0, 0.08);
   circ(c, -0.155, -0.19, 0.036, SKIN_D, LW);
   circ(c, 0.155, -0.19, 0.036, SKIN_D, LW);
   c.lineWidth = LW * 2; c.strokeStyle = INK;
@@ -179,6 +183,7 @@ function front(c, o) {
   }
   ell(c, 0.005, -0.185, 0.05, 0.045, '#efa57c', LW);
   cap(c, o, 0, -0.335, -0.06, 1.05);
+  c.restore();
 }
 
 function back(c, o) {
@@ -198,11 +203,13 @@ function back(c, o) {
     ell(c, s * 0.215, 0.13, 0.075, 0.105, SKIN, LW, s * 0.12);
     circ(c, s * 0.2, s > 0 ? 0.06 - k * 0.03 : 0.235, 0.058, SKIN, LW);
   }
+  c.save(); c.translate(0, -0.08); c.scale(1.15, 1.15); c.translate(0, 0.08);
   circ(c, -0.155, -0.19, 0.036, SKIN_D, LW);
   circ(c, 0.155, -0.19, 0.036, SKIN_D, LW);
   circ(c, 0, -0.2, 0.158, SKIN, LW);
   line(c, -0.07, -0.1, 0.07, -0.1, tone(SKIN, -0.25), 0.016);
   cap(c, o, 0, -0.31, 0.04, 1.1);
+  c.restore();
 }
 
 /** Can göstergesi için küçük baş (ön bakış) */

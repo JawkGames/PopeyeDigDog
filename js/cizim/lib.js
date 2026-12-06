@@ -155,3 +155,26 @@ export function prep(c) {
   c.lineJoin = 'round';
   c.lineCap = 'round';
 }
+
+/**
+ * Hacimli kütle: dolgu + alt gölge + üst parlama + kenar çizgisi. pathFn(c) yolu kurar (beginPath dahil).
+ * o: { x, y, r } kütlenin ortası ve yaklaşık yarıçapı (gölge / parlama buna göre yerleşir).
+ */
+export function vol(c, pathFn, col, o = {}) {
+  const x = o.x || 0, y = o.y || 0, r = o.r || 0.3;
+  pathFn(c);
+  c.fillStyle = col;
+  c.fill();
+  c.save();
+  pathFn(c);
+  c.clip();
+  c.fillStyle = tone(col, -0.2);
+  c.beginPath(); c.ellipse(x + r * 0.25, y + r * 1.05, r * 1.6, r * 0.75, -0.15, 0, TAU); c.fill();
+  c.globalAlpha *= 0.33;
+  c.fillStyle = '#ffffff';
+  c.beginPath(); c.ellipse(x - r * 0.35, y - r * 0.55, r * 0.5, r * 0.24, -0.5, 0, TAU); c.fill();
+  c.restore();
+  if (o.lw !== 0) { pathFn(c); c.lineWidth = o.lw || LW; c.strokeStyle = INK; c.stroke(); }
+}
+export const pEll = (x, y, rx, ry, rot = 0) => (c) => { c.beginPath(); c.ellipse(x, y, rx, ry, rot, 0, TAU); };
+export const pBlob = (pts) => (c) => blobPath(c, pts);

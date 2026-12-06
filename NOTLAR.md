@@ -67,5 +67,6 @@
 | click | interface/click-button-medium | düğmeler |
 
 ## Sürümler
+- v1.1.0: Görsel yenileme 1: `lib.js` içine hacim yardımcısı `vol` (dolgu + gölge + parlama + kenar). Tüm düşmanlar bununla baştan çizildi (köstebek sivri burun + kürek pençe, semender kıvrık kuyruk + alev yelesi, gergedan böceği boynuzu vb.); Popeye'ın başı ve ön kolları büyütüldü.
 - v1.0.1: Toprağın içinden geçiş kolaylaştı (`GHOST` + `ENEMY_SPECS.ghost`): daha seyrek ve yavaş; gözler artık öldürmez; düşman oyuncunun en az 2.6 kare uzağındaki tünelde çıkar ve 0.9 sn yanıp sönerek bekler; bölüm başında ilk geçiş 6 sn gecikir.
 - v1.0.0: İlk sürüm. 64 bölüm, 9 düşman türü, 11 güç, reklam akışları, 16 dil, kodla çizim, Android derleme altyapısı.
