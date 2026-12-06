@@ -6,7 +6,9 @@ import { DX, DY, OPP, ROWS } from './config.js';
 
 export const KIND = { DIRT: 0, STONE: 1, LAVA: 2, TNT: 3, PIPE: 4 };
 export const EPS = 1e-4;
-const JOIN = 0.3; // iki kazılmış kare arasında bu kadar (kare oranı) kazılınca duvar delinmiş sayılır
+// İki kazılmış kare arasındaki kollar toplamı bu kadarsa geçit açık sayılır (yalnızca üstte-altta küçük çıkıntı kalmıştır).
+// Hiç kazılmamış ince duvar (toplam 0) kapalı kalır.
+const JOIN = 0.5;
 export const isInt = (v) => Math.abs(v - Math.round(v)) < EPS;
 
 /** Izgara çizgisindeki (x,y) noktası d yönüne giderken: çıkılan kare ve o kenarda kat edilen oran (0..1) */
@@ -54,7 +56,13 @@ export class World {
   edgeOpen(cx, cy, d) {
     const nx = cx + DX[d], ny = cy + DY[d];
     if (!this.inside(cx, cy) || !this.inside(nx, ny)) return false;
-    return this.stub[(cy * this.cols + cx) * 4 + d] + this.stub[(ny * this.cols + nx) * 4 + OPP[d]] >= 1 - EPS;
+    return this.joined(cy * this.cols + cx, ny * this.cols + nx, d);
+  }
+
+  /** i ile d yönündeki komşusu j arası geçilebilir mi (tam açık ya da yalnızca küçük çıkıntı kalmış) */
+  joined(i, j, d) {
+    const sum = this.stub[i * 4 + d] + this.stub[j * 4 + OPP[d]];
+    return sum >= 1 - EPS || (sum >= JOIN && this.dug[i] === 1 && this.dug[j] === 1);
   }
 
   /** (cx,cy)'den d yönüne t kadar ilerideki nokta kazılmış mı */
@@ -64,7 +72,8 @@ export class World {
     if (t <= EPS) return this.dug[i] === 1;
     const nx = cx + DX[d], ny = cy + DY[d];
     if (!this.inside(nx, ny)) return false;
-    return t <= this.stub[i * 4 + d] + EPS || 1 - t <= this.stub[(ny * this.cols + nx) * 4 + OPP[d]] + EPS;
+    const j = ny * this.cols + nx;
+    return this.joined(i, j, d) || t <= this.stub[i * 4 + d] + EPS || 1 - t <= this.stub[j * 4 + OPP[d]] + EPS;
   }
 
   /** Izgara çizgisi üzerindeki herhangi bir nokta kazılmış mı (çizgi dışı nokta = toprak) */
@@ -85,9 +94,7 @@ export class World {
       const da = t - s[a], db = 1 - t - s[b];
       if (da > 0 && db > 0) { if (da <= db) s[a] = t; else s[b] = 1 - t; }
     }
-    // İki kare de kazılmışsa ve aradaki duvar görünürde delindiyse (yuvarlak tünel uçları birleşir) geçit açılır
-    const joined = this.dug[cy * this.cols + cx] && this.dug[(cy + DY[d]) * this.cols + cx + DX[d]] && s[a] + s[b] >= JOIN;
-    if (joined || s[a] + s[b] >= 1 - EPS) { s[a] = 1; s[b] = 1; return true; }
+    if (this.joined(cy * this.cols + cx, (cy + DY[d]) * this.cols + cx + DX[d], d)) { s[a] = 1; s[b] = 1; return true; }
     return false;
   }
 

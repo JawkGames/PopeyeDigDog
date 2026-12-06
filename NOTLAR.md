@@ -67,6 +67,7 @@
 | click | interface/click-button-medium | düğmeler |
 
 ## Sürümler
+- v1.2.2: Geçit kuralı tek yerde (`world.joined`): iki kazılmış kare arasında kolların toplamı ≥ 0.5 ise açık (yalnızca küçük çıkıntı kalmış). Sorgu anında bakıldığı için yarar yarmaz zıpkın atılır; hiç kazılmamış ince duvar kapalı kalır.
 - v1.2.1: Görünürde delinmiş duvar artık gerçekten açık: iki kazılmış kare arasında 0.3 kare kazılınca geçit tamamen açılır (`world.digEdge`, `JOIN`); zıpkın ve düşmanlar o delikten geçer.
 - v1.2.0: Görsel yenileme 2: Popeye baştan çizildi (`popeye.js` ortak parçalar: `forearm`, `legSide/legFront`, `cap`, `pipe`, `headSide/headFront`; yarık çene, soğan burun, dev ön kol, kemer, yaka şeridi). Düşmanlara ayrıntı eklendi (köstebek kürek pençe + kuyruk, semender parmak + karın çizgisi, böcek anten + çene, yarasa kanat kemiği + ayak, balçık içinde kemik, yengeç kabuk benekleri, hayalete baret). Ateş uzunluğu 3 → 2.1 kare (`FIRE.len`). İkonlar yeniden üretildi.
 - v1.1.0: Görsel yenileme 1: `lib.js` içine hacim yardımcısı `vol` (dolgu + gölge + parlama + kenar). Tüm düşmanlar bununla baştan çizildi (köstebek sivri burun + kürek pençe, semender kıvrık kuyruk + alev yelesi, gergedan böceği boynuzu vb.); Popeye'ın başı ve ön kolları büyütüldü.
