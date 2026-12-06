@@ -5,7 +5,7 @@
 import { deviceLanguage } from './lang/index.js';
 
 // Oyun sürümü (her değişiklikte artırılır; Android sürüm adı da buradan okunur)
-export const META = { surum: '1.0.0', ad: 'Popeye Dig Dog' };
+export const META = { surum: '1.0.1', ad: 'Popeye Dig Dog' };
 
 // ==================== REKLAM (AdMob) ====================
 export const AD_CONFIG = {
@@ -65,16 +65,19 @@ export const HURRY = [{ at: 55, mul: 1.12 }, { at: 95, mul: 1.28 }]; // bölüm 
 // fire: yatay ateş püskürtür · split: patlayınca ikiye bölündüğü tür · digger: kendi tünelini kazar
 // phase: hep toprağın içinden süzülür · score: puan çarpanı
 export const ENEMY_SPECS = {
-  mole:       { speed: 2.25, need: 4, aggr: 0.55, ghost: [7, 13], ghostSpeed: 1.6, score: 1 },
-  salamander: { speed: 2.15, need: 4, aggr: 0.6, ghost: [8, 14], ghostSpeed: 1.6, fire: true, score: 1 },
-  worm:       { speed: 2.45, need: 3, aggr: 0.5, ghost: [3, 6], ghostSpeed: 2.5, score: 1.2 },
-  bat:        { speed: 3.4, need: 3, aggr: 0.3, ghost: [12, 20], ghostSpeed: 1.8, score: 1.5 },
-  beetle:     { speed: 1.7, need: 7, aggr: 0.8, ghost: [9, 15], ghostSpeed: 1.3, score: 2 },
-  slime:      { speed: 2.0, need: 4, aggr: 0.5, ghost: [8, 14], ghostSpeed: 1.5, split: 'slimelet', score: 1 },
-  slimelet:   { speed: 2.9, need: 2, aggr: 0.6, ghost: [6, 10], ghostSpeed: 2.0, score: 0.5, small: true },
+  mole:       { speed: 2.25, need: 4, aggr: 0.55, ghost: [12, 20], ghostSpeed: 1.2, score: 1 },
+  salamander: { speed: 2.15, need: 4, aggr: 0.6, ghost: [13, 21], ghostSpeed: 1.2, fire: true, score: 1 },
+  worm:       { speed: 2.45, need: 3, aggr: 0.5, ghost: [7, 12], ghostSpeed: 1.7, score: 1.2 },
+  bat:        { speed: 3.4, need: 3, aggr: 0.3, ghost: [16, 26], ghostSpeed: 1.4, score: 1.5 },
+  beetle:     { speed: 1.7, need: 7, aggr: 0.8, ghost: [14, 22], ghostSpeed: 1.0, score: 2 },
+  slime:      { speed: 2.0, need: 4, aggr: 0.5, ghost: [13, 21], ghostSpeed: 1.2, split: 'slimelet', score: 1 },
+  slimelet:   { speed: 2.9, need: 2, aggr: 0.6, ghost: [10, 16], ghostSpeed: 1.5, score: 0.5, small: true },
   crab:       { speed: 2.3, need: 5, aggr: 0.75, digger: true, digSpeed: 1.25, score: 2 },
   phantom:    { speed: 1.45, need: 4, aggr: 1, phase: true, score: 2.5 },
 };
+// Toprağın içinden geçiş: gözler zararsızdır; oyuncudan en az minDist kare uzaktaki bir tünelde ortaya çıkar,
+// çıkınca wait saniye yerinde bekler. first: bölüm başında ilk geçişten önceki ek süre.
+export const GHOST = { minDist: 2.6, wait: 0.9, first: 6 };
 export const FIRE = { range: 4.5, charge: 0.55, extend: 0.3, hold: 0.5, len: 3, cooldown: [3.5, 7] };
 
 // ==================== GÜÇLER ====================

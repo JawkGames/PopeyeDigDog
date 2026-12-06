@@ -174,6 +174,7 @@ export class Render {
       if (!e.alive || e.state === 'ghost') continue;
       c.save();
       c.translate(e.x, e.y);
+      if (e.wait > 0 && Math.floor(t * 12) % 2) c.globalAlpha = 0.5;
       if (e.lookX < 0) c.scale(-1, 1);
       drawEnemy(c, e.type, {
         anim: e.anim * (e.state === 'inflated' ? 0.35 : 1),

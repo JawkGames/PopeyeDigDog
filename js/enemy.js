@@ -2,7 +2,7 @@
 // Durumlar: walk (tünelde), ghost (toprağın içinden), phase (hep süzülen hayalet), fire (ateş püskürtme),
 // inflated (şişirilmiş), squash (kayanın altında), run (yeryüzünden kaçış).
 
-import { DX, DY, OPP, ENEMY_SPECS, FIRE, PLAYER } from './config.js';
+import { DX, DY, OPP, ENEMY_SPECS, FIRE, GHOST, PLAYER } from './config.js';
 import { edgeFrom, isInt, KIND } from './world.js';
 
 const INF = 9999;
@@ -32,7 +32,8 @@ export class Enemy {
     this.ghostT = 0;
     this.origin = -1;
     this.phaseT = g.rand() * 2;
-    this.ghostCd = this.spec.ghost ? 2.5 + this.randGhost() * (0.7 + g.rand() * 0.6) : INF;
+    this.wait = 0;
+    this.ghostCd = this.spec.ghost ? GHOST.first + this.randGhost() * (0.7 + g.rand() * 0.6) : INF;
     this.fireCd = 2 + g.rand() * 3;
     this.fireT = 0;
     this.fireDir = 1;
@@ -45,7 +46,7 @@ export class Enemy {
   }
 
   /** Oyuncuya zarar verebilir mi */
-  get harmful() { return this.alive && this.state !== 'inflated' && this.state !== 'squash'; }
+  get harmful() { return this.alive && this.wait <= 0 && this.state !== 'inflated' && this.state !== 'squash' && this.state !== 'ghost'; }
   /** Zıpkın tutar mı */
   get pumpable() { return this.alive && this.state !== 'ghost' && this.state !== 'squash'; }
 
@@ -73,7 +74,8 @@ export class Enemy {
       case 'walk': {
         const here = g.world.idx(Math.round(this.x), Math.round(this.y));
         const field = this.flee ? g.sdist : g.pdist;
-        this.ghostCd -= dt * (field[here] >= INF ? (this.flee ? 4 : 1.6) : 1);
+        this.ghostCd -= dt * (field[here] >= INF ? (this.flee ? 4 : 1.2) : 1);
+        if (this.wait > 0) { this.wait -= dt; break; }
         this.moveGrid(dt);
         break;
       }
@@ -187,16 +189,33 @@ export class Enemy {
   }
 
   // ---------- toprağın içinden geçiş ----------
+  /** Çıkılacak tünel karesi: oyuncuya bağlı, ondan en az GHOST.minDist uzakta, bize en yakın olan */
+  ghostTarget() {
+    const g = this.game, w = g.world, p = g.player;
+    if (this.flee) return { x: Math.round(this.x), y: 0 };
+    let best = null, bd = 1e9, far = null, fd = 0;
+    for (let cy = 1; cy < w.rows; cy++) for (let cx = 0; cx < w.cols; cx++) {
+      const i = w.idx(cx, cy);
+      if (!w.dug[i] || w.kind[i] === KIND.LAVA || g.pdist[i] >= INF || i === this.origin) continue;
+      const dp = Math.hypot(cx - p.x, cy - p.y), de = Math.hypot(cx - this.x, cy - this.y);
+      if (dp >= GHOST.minDist && de < bd) { bd = de; best = { x: cx, y: cy }; }
+      if (dp > fd) { fd = dp; far = { x: cx, y: cy }; }
+    }
+    return best || far;
+  }
+
   startGhost() {
+    this.origin = this.game.world.idx(Math.round(this.x), Math.round(this.y));
+    this.target = this.ghostTarget();
+    if (!this.target) { this.ghostCd = this.randGhost() * 0.5; return; } // çıkacak yer yok: sonra dener
     this.state = 'ghost';
     this.ghostT = 0;
-    this.origin = this.game.world.idx(Math.round(this.x), Math.round(this.y));
     this.game.audio.play('ghost', 0.35);
   }
 
-  drift(speed, dt) {
-    const g = this.game, p = g.player;
-    const tx = this.flee ? Math.round(this.x) : p.x, ty = this.flee ? 0 : p.y;
+  /** (tx,ty)'ye doğru serbest süzülür; vardıysa true */
+  drift(tx, ty, speed, dt) {
+    const g = this.game;
     const dx = tx - this.x, dy = ty - this.y, L = Math.hypot(dx, dy);
     if (L > 0.03) {
       this.x += (dx / L) * Math.min(L, speed * dt);
@@ -205,26 +224,26 @@ export class Enemy {
     }
     this.x = Math.max(0, Math.min(g.world.cols - 1, this.x));
     this.y = Math.max(0, Math.min(g.world.rows - 1, this.y));
+    return L <= 0.05;
   }
 
   moveGhost(dt) {
-    const g = this.game, w = g.world;
+    const g = this.game, t = this.target;
     this.ghostT += dt;
-    this.drift(this.spec.ghostSpeed * g.enemySpeedMul(), dt);
-    if (this.ghostT < 1.1) return;
-    const cx = Math.round(this.x), cy = Math.round(this.y), i = w.idx(cx, cy);
-    if (w.dug[i] && w.kind[i] !== KIND.LAVA && (i !== this.origin || this.ghostT > 3.5) && Math.hypot(this.x - cx, this.y - cy) < 0.3) {
-      this.x = cx;
-      this.y = cy;
-      this.state = 'walk';
-      this.dir = -1;
-      this.ghostCd = this.randGhost();
-    }
+    if (this.flee && t.y !== 0) { t.x = Math.round(this.x); t.y = 0; }
+    if (!this.drift(t.x, t.y, this.spec.ghostSpeed * g.enemySpeedMul(), dt)) return;
+    this.x = t.x;
+    this.y = t.y;
+    this.state = 'walk';
+    this.dir = -1;
+    this.wait = GHOST.wait;
+    this.ghostCd = this.randGhost();
   }
 
   movePhase(dt) {
     this.phaseT += dt;
     if (this.flee && this.y <= 0.05) { this.y = 0; this.state = 'run'; return; }
-    if (this.phaseT % 3.4 < 2.6) this.drift(this.speedNow, dt); // biraz süzülür, biraz bekler
+    const p = this.game.player;
+    if (this.phaseT % 3.4 < 2.6) this.drift(this.flee ? Math.round(this.x) : p.x, this.flee ? 0 : p.y, this.speedNow, dt); // biraz süzülür, biraz bekler
   }
 }
