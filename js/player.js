@@ -102,7 +102,7 @@ export class Player {
       } else {
         this.x = cx + DX[d] * nt;
         this.y = cy + DY[d] * nt;
-        if (!open) w.digEdge(cx, cy, d, nt);
+        if (!open && w.digEdge(cx, cy, d, nt)) g.render.carve(cx, cy, nx, ny); // duvar delindi: geçidin tamamı açılır
       }
       if (!open) { g.render.carve(ox, oy, this.x, this.y); this.digging = true; g.onDig(this.x, this.y); }
       time -= step / v;

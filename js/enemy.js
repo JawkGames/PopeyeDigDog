@@ -126,7 +126,7 @@ export class Enemy {
       } else {
         this.x = cx + DX[d] * nt;
         this.y = cy + DY[d] * nt;
-        if (!open) w.digEdge(cx, cy, d, nt);
+        if (!open && w.digEdge(cx, cy, d, nt)) g.render.carve(cx, cy, nx, ny);
       }
       if (!open) g.render.carve(ox, oy, this.x, this.y);
       if (d === 1) this.lookX = 1; else if (d === 3) this.lookX = -1;

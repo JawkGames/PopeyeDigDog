@@ -6,6 +6,7 @@ import { DX, DY, OPP, ROWS } from './config.js';
 
 export const KIND = { DIRT: 0, STONE: 1, LAVA: 2, TNT: 3, PIPE: 4 };
 export const EPS = 1e-4;
+const JOIN = 0.3; // iki kazılmış kare arasında bu kadar (kare oranı) kazılınca duvar delinmiş sayılır
 export const isInt = (v) => Math.abs(v - Math.round(v)) < EPS;
 
 /** Izgara çizgisindeki (x,y) noktası d yönüne giderken: çıkılan kare ve o kenarda kat edilen oran (0..1) */
@@ -84,7 +85,9 @@ export class World {
       const da = t - s[a], db = 1 - t - s[b];
       if (da > 0 && db > 0) { if (da <= db) s[a] = t; else s[b] = 1 - t; }
     }
-    if (s[a] + s[b] >= 1 - EPS) { s[a] = 1; s[b] = 1; return true; }
+    // İki kare de kazılmışsa ve aradaki duvar görünürde delindiyse (yuvarlak tünel uçları birleşir) geçit açılır
+    const joined = this.dug[cy * this.cols + cx] && this.dug[(cy + DY[d]) * this.cols + cx + DX[d]] && s[a] + s[b] >= JOIN;
+    if (joined || s[a] + s[b] >= 1 - EPS) { s[a] = 1; s[b] = 1; return true; }
     return false;
   }
 
