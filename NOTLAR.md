@@ -67,6 +67,7 @@
 | click | interface/click-button-medium | düğmeler |
 
 ## Sürümler
+- v1.2.4: Geçit kuralı ilk haline döndü (yürüme / düşman: kollar toplamı 1 olunca açık; v1.2.1-1.2.2 eşiği kaldırıldı). Yalnızca zıpkın görünen boşluğa bakar (`world.lineClear`): yara yara gelip öbür tünelle birleşilen anda zıpkın aradan geçer.
 - v1.2.3: Göz olarak geçiş en az 2.5 kare yol alır (`GHOST.minTravel`); ince duvarın hemen öbür yanına atlamaz. Ortaya çıkınca bekleme 0.9 → 0.3 sn, tek sönüp yanma.
 - v1.2.2: Geçit kuralı tek yerde (`world.joined`): iki kazılmış kare arasında kolların toplamı ≥ 0.5 ise açık (yalnızca küçük çıkıntı kalmış). Sorgu anında bakıldığı için yarar yarmaz zıpkın atılır; hiç kazılmamış ince duvar kapalı kalır.
 - v1.2.1: Görünürde delinmiş duvar artık gerçekten açık: iki kazılmış kare arasında 0.3 kare kazılınca geçit tamamen açılır (`world.digEdge`, `JOIN`); zıpkın ve düşmanlar o delikten geçer.

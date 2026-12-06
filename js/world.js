@@ -6,9 +6,7 @@ import { DX, DY, OPP, ROWS } from './config.js';
 
 export const KIND = { DIRT: 0, STONE: 1, LAVA: 2, TNT: 3, PIPE: 4 };
 export const EPS = 1e-4;
-// İki kazılmış kare arasındaki kollar toplamı bu kadarsa geçit açık sayılır (yalnızca üstte-altta küçük çıkıntı kalmıştır).
-// Hiç kazılmamış ince duvar (toplam 0) kapalı kalır.
-const JOIN = 0.5;
+const CAP = 0.42; // tünel ucunun yuvarlak başı (zıpkın için görünen boşluk; TUNNEL_R'den biraz küçük)
 export const isInt = (v) => Math.abs(v - Math.round(v)) < EPS;
 
 /** Izgara çizgisindeki (x,y) noktası d yönüne giderken: çıkılan kare ve o kenarda kat edilen oran (0..1) */
@@ -56,13 +54,7 @@ export class World {
   edgeOpen(cx, cy, d) {
     const nx = cx + DX[d], ny = cy + DY[d];
     if (!this.inside(cx, cy) || !this.inside(nx, ny)) return false;
-    return this.joined(cy * this.cols + cx, ny * this.cols + nx, d);
-  }
-
-  /** i ile d yönündeki komşusu j arası geçilebilir mi (tam açık ya da yalnızca küçük çıkıntı kalmış) */
-  joined(i, j, d) {
-    const sum = this.stub[i * 4 + d] + this.stub[j * 4 + OPP[d]];
-    return sum >= 1 - EPS || (sum >= JOIN && this.dug[i] === 1 && this.dug[j] === 1);
+    return this.stub[(cy * this.cols + cx) * 4 + d] + this.stub[(ny * this.cols + nx) * 4 + OPP[d]] >= 1 - EPS;
   }
 
   /** (cx,cy)'den d yönüne t kadar ilerideki nokta kazılmış mı */
@@ -72,8 +64,7 @@ export class World {
     if (t <= EPS) return this.dug[i] === 1;
     const nx = cx + DX[d], ny = cy + DY[d];
     if (!this.inside(nx, ny)) return false;
-    const j = ny * this.cols + nx;
-    return this.joined(i, j, d) || t <= this.stub[i * 4 + d] + EPS || 1 - t <= this.stub[j * 4 + OPP[d]] + EPS;
+    return t <= this.stub[i * 4 + d] + EPS || 1 - t <= this.stub[(ny * this.cols + nx) * 4 + OPP[d]] + EPS;
   }
 
   /** Izgara çizgisi üzerindeki herhangi bir nokta kazılmış mı (çizgi dışı nokta = toprak) */
@@ -85,6 +76,23 @@ export class World {
     return false;
   }
 
+  /**
+   * Zıpkın için: ızgara çizgisindeki nokta ekranda görünen boşlukta mı? Yürüme kuralından farkı, tünel uçlarının
+   * yuvarlak başlarını da saymasıdır: iki tünel görünürde birleştiği anda (yarılınca) zıpkın aradan geçer,
+   * hiç kazılmamış ince duvar ise (ortada toprak kalır) geçirmez.
+   */
+  lineClear(x, y) {
+    const xi = isInt(x), yi = isInt(y);
+    if (xi && yi) return this.isDug(Math.round(x), Math.round(y));
+    if (!xi && !yi) return false;
+    const d = yi ? 1 : 2;
+    const cx = yi ? Math.floor(x) : Math.round(x), cy = yi ? Math.round(y) : Math.floor(y);
+    const nx = cx + DX[d], ny = cy + DY[d];
+    if (!this.inside(cx, cy) || !this.inside(nx, ny)) return false;
+    const i = cy * this.cols + cx, j = ny * this.cols + nx, t = yi ? x - cx : y - cy;
+    return (this.dug[i] === 1 && t <= this.stub[i * 4 + d] + CAP) || (this.dug[j] === 1 && 1 - t <= this.stub[j * 4 + OPP[d]] + CAP);
+  }
+
   /** (cx,cy)'den d yönüne t noktasına kadar kazar; geçit tamamen açıldıysa true */
   digEdge(cx, cy, d, t) {
     const a = (cy * this.cols + cx) * 4 + d;
@@ -94,7 +102,7 @@ export class World {
       const da = t - s[a], db = 1 - t - s[b];
       if (da > 0 && db > 0) { if (da <= db) s[a] = t; else s[b] = 1 - t; }
     }
-    if (this.joined(cy * this.cols + cx, (cy + DY[d]) * this.cols + cx + DX[d], d)) { s[a] = 1; s[b] = 1; return true; }
+    if (s[a] + s[b] >= 1 - EPS) { s[a] = 1; s[b] = 1; return true; }
     return false;
   }
 

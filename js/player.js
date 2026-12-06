@@ -153,7 +153,7 @@ export class Player {
           const nl = h.len + st;
           const tx = this.x + DX[h.dir] * nl, ty = this.y + DY[h.dir] * nl;
           if (nl > range) { h.state = 'back'; break; }
-          if (!w.pointOpen(tx, ty)) { g.harpoonBlocked(tx, ty, h.dir); h.state = 'back'; break; }
+          if (!w.lineClear(tx, ty)) { g.harpoonBlocked(tx, ty, h.dir); h.state = 'back'; break; }
           h.len = nl;
           const e = g.enemyAt(tx, ty, 0.5);
           if (e) { h.state = 'hit'; h.target = e; this.lastPump = 0; g.pumpEnemy(e, g.boosts.val('pump')); }
