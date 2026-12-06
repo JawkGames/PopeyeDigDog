@@ -192,3 +192,12 @@ body.rtl .card, body.rtl .how li, body.rtl .rows > div, body.rtl .lang { directi
   #menuGrid { width: 86vw; }
   .wrow { grid-template-columns: 1fr; }
 }
+
+/* ---------- hazır arayüz görselleri (assets/ui) ---------- */
+#joyBase.art, #joyKnob.art { background-color: transparent; background-size: 100% 100%; background-repeat: no-repeat; border: 0; box-shadow: none; }
+#joyBase.art { opacity: 0.55; }
+#joyBase.art.on { opacity: 0.85; }
+#joyKnob.art { width: 52%; height: 52%; margin: -26% 0 0 -26%; }
+#pumpBtn.art, #boostBtn.art { padding: 0; border: 0; background: none; animation: none; opacity: 0.88; }
+#pumpBtn.art.on { background: none; opacity: 1; }
+#boostBtn.art img { width: 100%; height: 100%; pointer-events: none; }

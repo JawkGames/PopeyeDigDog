@@ -1,15 +1,22 @@
 // Nesne çizimleri: kaya, taş, elmas, TNT, boru, lav, ödül yiyecekleri, güç ikonları, ateş, zıpkın.
 // Yeni güç ikonu = BOOST_ICONS'a, yeni ödül = TREATS_DRAW'a bir çizici.
 
+import { drawItem } from '../sprites.js';
 import { INK, LW, TAU, fs, ell, circ, rr, poly, blob, line, limb, shine, star, text, tone, rgba } from './lib.js';
 
 // ---------- kaya ----------
+const ROCK_ITEM = { ice: 'rock_ice', lava: 'rock_lava', crystal: 'rock_crystal', gold: 'rock_gold', mushroom: 'rock_purple' };
+const GEM_ITEM = { '#3fe0ff': 'gem_cyan', '#7dff6b': 'gem_green', '#ffd54a': 'gem_yellow', '#ff7ad9': 'gem_pink', '#ffe45c': 'gem_yellow', '#ff9a3c': 'gem_orange', '#9dfcff': 'gem_ice', '#ff5c7a': 'gem_red' };
 const ROCK_TINT = { ice: '#bfe3f2', lava: '#5a4a52', crystal: '#7786bd', gold: '#cdb574', mushroom: '#a394c4' };
 
 export function drawRock(c, worldId, o = {}) {
   const col = ROCK_TINT[worldId] || '#959ba5';
   if (o.breakT !== undefined) { // parçalanma
     const k = o.breakT;
+    c.save(); c.globalAlpha *= 1 - k;
+    const done = drawItem(c, 'rock_break', 0.9 + k * 0.5);
+    c.restore();
+    if (done) return;
     c.save();
     c.globalAlpha = 1 - k;
     for (const [dx, dy, r] of [[-1, -0.6, 0.17], [1, -0.7, 0.15], [-0.6, 0.5, 0.14], [0.8, 0.4, 0.16], [0, -1, 0.12]]) {
@@ -20,6 +27,7 @@ export function drawRock(c, worldId, o = {}) {
   }
   c.save();
   if (o.wob) c.rotate(Math.sin(o.wob * 38) * 0.09);
+  if (drawItem(c, ROCK_ITEM[worldId] || 'rock_grey', 1.0)) { c.restore(); return; }
   blob(c, [[-0.4, 0.32], [-0.44, -0.04], [-0.24, -0.38], [0.14, -0.42], [0.42, -0.16], [0.42, 0.22], [0.2, 0.42], [-0.2, 0.43]], col);
   c.save();
   blobClip(c);
@@ -44,6 +52,7 @@ function blobClip(c) {
 
 /** Kazılamayan taş blok (toprak dokusuna gömülür) */
 export function drawStone(c, col = '#666b78') {
+  if (drawItem(c, 'stone', 1.0)) return;
   rr(c, -0.46, -0.46, 0.92, 0.92, 0.12, col);
   rr(c, -0.38, -0.38, 0.76, 0.76, 0.08, tone(col, 0.12), 0);
   line(c, -0.38, -0.02, 0.38, -0.02, tone(col, -0.3), 0.025);
@@ -57,6 +66,12 @@ export function drawStone(c, col = '#666b78') {
 export function drawGem(c, col, t = 0) {
   c.save();
   c.translate(0, Math.sin(t * 3) * 0.02);
+  if (drawItem(c, GEM_ITEM[col] || 'gem_cyan', 0.56)) {
+    c.globalAlpha = Math.sin(((t * 0.9) % 1) * Math.PI);
+    star(c, 0.14, -0.15, 0.09, 0.025, 4, t, '#ffffff', 0);
+    c.restore();
+    return;
+  }
   poly(c, [[-0.2, -0.06], [-0.1, -0.2], [0.1, -0.2], [0.2, -0.06], [0, 0.22]], col);
   poly(c, [[-0.2, -0.06], [-0.1, -0.2], [0.1, -0.2], [0.2, -0.06]], tone(col, 0.45), LW * 0.6);
   poly(c, [[-0.07, -0.06], [0.07, -0.06], [0, 0.22]], tone(col, 0.25), 0);
@@ -71,6 +86,7 @@ export function drawGem(c, col, t = 0) {
 export function drawTNT(c, fuse = 0, t = 0) {
   c.save();
   const lit = fuse > 0 && Math.sin(t * 30) > 0;
+  if (drawItem(c, fuse > 0 ? 'tnt_lit' : 'tnt', 1.0)) { c.restore(); return; }
   rr(c, -0.4, -0.36, 0.8, 0.76, 0.07, lit ? '#ffd9a0' : '#d6402f');
   rr(c, -0.4, -0.12, 0.8, 0.26, 0.0, '#f4e3bd', LW * 0.7);
   line(c, -0.2, -0.36, -0.2, -0.12, tone('#d6402f', -0.3), 0.02);
@@ -85,6 +101,7 @@ export function drawTNT(c, fuse = 0, t = 0) {
 
 // ---------- ışınlanma borusu ----------
 export function drawPipe(c, t = 0) {
+  if (drawItem(c, 'pipe', 0.96 + Math.sin(t * 4) * 0.02)) return;
   circ(c, 0, 0, 0.42, '#3fae5a');
   circ(c, 0, 0, 0.34, tone('#3fae5a', 0.3), 0);
   circ(c, 0, 0, 0.27, '#0c2a22', LW);
@@ -102,6 +119,7 @@ export function drawPipe(c, t = 0) {
 
 // ---------- lav ----------
 export function drawLava(c, t = 0, seed = 0) {
+  if (drawItem(c, 'lava', 1.02 + Math.sin(t * 3 + seed) * 0.04)) return;
   circ(c, 0, 0, 0.46, '#c73a10', 0);
   circ(c, 0, 0, 0.4, '#ff7a1a', 0);
   for (let i = 0; i < 4; i++) {
@@ -116,6 +134,8 @@ export function drawLava(c, t = 0, seed = 0) {
 // ---------- ateş (sağa doğru uzanır) ----------
 export function drawFlame(c, len, t) {
   if (len <= 0) return;
+  const fh = 0.8 + Math.sin(t * 40) * 0.06;
+  if (drawItem(c, 'flame3', len + 0.15, fh, -0.05, -fh / 2)) return;
   for (const [col, w, k] of [['#e8421a', 0.34, 1], ['#ff9a1f', 0.24, 0.9], ['#ffe36b', 0.13, 0.75]]) {
     const L = len * k, f = Math.sin(t * 40 + k * 7) * 0.03;
     c.beginPath();
@@ -130,6 +150,7 @@ export function drawFlame(c, len, t) {
 
 // ---------- zıpkın (sağa doğru): hortum + çapa uç ----------
 export function drawHarpoon(c, len, t) {
+  if (drawItem(c, 'hose', len, 0.42, 0, -0.21) && drawItem(c, 'tip', 0.4, 0.4, len - 0.14, -0.2)) return;
   c.beginPath();
   c.moveTo(0, 0);
   const n = Math.max(2, Math.ceil(len * 6));
@@ -195,7 +216,7 @@ export function drawTreat(c, id, t = 0) {
   c.globalAlpha = 0.35;
   circ(c, 0, 0, 0.42 + Math.sin(t * 6) * 0.03, '#fff3a8', 0);
   c.globalAlpha = 1;
-  (TREATS_DRAW[id] || TREATS_DRAW.apple)(c);
+  if (!drawItem(c, id, 0.84)) (TREATS_DRAW[id] || TREATS_DRAW.apple)(c);
   c.restore();
 }
 
@@ -267,6 +288,7 @@ const BOOST_ICONS = {
 };
 
 export function drawBoostIcon(c, id) {
+  if (drawItem(c, id, 0.98)) return;
   (BOOST_ICONS[id] || BOOST_ICONS.life)(c);
 }
 

@@ -1,7 +1,7 @@
 // Düşman çizimleri. Yeni düşman = DRAW tablosuna bir çizici + ENEMY_COLORS'a renk.
 // Şişme, ezilme, küçük boy gibi ortak hâller drawEnemy içinde tek yerde uygulanır.
 
-import { drawSprite } from '../sprites.js';
+import { drawSprite, inflateScale } from '../sprites.js';
 import { INK, LW, TAU, fs, ell, circ, rr, poly, blob, line, limb, shine, eye, tone, vol, pEll, pBlob } from './lib.js';
 
 export const ENEMY_COLORS = {
@@ -218,11 +218,11 @@ export function drawEnemy(c, type, o) {
   if (o.squash) { c.translate(0, 0.32); c.scale(1.35, 0.3); }
   if (type === 'slimelet') { c.translate(0, 0.14); c.scale(0.64, 0.64); }
   if (r > 0) {
-    const s = 1 + r * 0.5;
+    const s = inflateScale(type === 'slimelet' ? 'slime' : type, r);
     c.translate(r > 0.7 ? Math.sin(o.anim * 60) * 0.015 : 0, -r * 0.06);
     c.scale(s * (1 + 0.04 * Math.sin(o.anim * 25)), s);
   }
-  if (drawSprite(c, type, o)) { c.restore(); return; } // resmi varsa resimden
+  if (drawSprite(c, type === 'slimelet' ? 'slime' : type, o)) { c.restore(); return; } // resmi varsa resimden
   (DRAW[type] || DRAW[type === 'slimelet' ? 'slime' : 'mole'])(c, o, 1 + r * 0.55);
   if (r > 0) shine(c, -0.13, -0.17, 0.11, 0.06, 0.22 + r * 0.3, -0.5);
   c.restore();

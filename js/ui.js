@@ -8,6 +8,7 @@ import { drawBoostIcon } from './cizim/nesneler.js';
 import { drawPopeyeHead } from './cizim/popeye.js';
 import { drawEnemy } from './cizim/dusmanlar.js';
 import { prep } from './cizim/lib.js';
+import { itemURL } from './sprites.js';
 
 const $ = (id) => document.getElementById(id);
 const svg = (body) => `<svg viewBox="0 0 24 24" aria-hidden="true">${body}</svg>`;
@@ -44,7 +45,7 @@ function drawnURL(key, draw) {
   }
   return urlCache.get(key);
 }
-export const boostIconURL = (id) => drawnURL(`b:${id}`, (c) => drawBoostIcon(c, id));
+export const boostIconURL = (id) => itemURL(id) || drawnURL(`b:${id}`, (c) => drawBoostIcon(c, id));
 const lifeURL = () => drawnURL('life', (c) => drawPopeyeHead(c));
 const foeURL = () => drawnURL('foe', (c) => drawEnemy(c, 'mole', { anim: 0 }));
 
@@ -66,7 +67,7 @@ export class UI {
     $('btnPause').innerHTML = ICON.pause;
     $('btnBoost').innerHTML = ICON.bolt;
     $('boostBtn').innerHTML = ICON.bolt;
-    $('pumpBtn').innerHTML = `<img alt="" src="${boostIconURL('pump')}">`;
+    this.applyArt();
     for (const id of ['btnFs', 'btnFsMenu']) $(id).innerHTML = ICON.full;
     $('btnLang').innerHTML = ICON.globe;
     this.refreshSound();
@@ -100,6 +101,16 @@ export class UI {
     };
     document.body.classList.toggle('left-hand', Boolean(this.save.settings.leftHand));
     this.applyTexts();
+  }
+
+  /** Dokunmatik tuş görselleri: hazır resim varsa o, yoksa kodla çizilen (resimler yüklenince yeniden çağrılır) */
+  applyArt() {
+    const art = { pump: itemURL('btn_pump'), bolt: itemURL('btn_bolt'), base: itemURL('joy_base'), knob: itemURL('joy_knob') };
+    $('pumpBtn').innerHTML = `<img alt="" src="${art.pump || boostIconURL('pump')}">`;
+    $('pumpBtn').classList.toggle('art', Boolean(art.pump));
+    if (art.bolt) { $('boostBtn').innerHTML = `<img alt="" src="${art.bolt}">`; $('boostBtn').classList.add('art'); }
+    if (art.base) { $('joyBase').style.backgroundImage = `url(${art.base})`; $('joyBase').classList.add('art'); }
+    if (art.knob) { $('joyKnob').style.backgroundImage = `url(${art.knob})`; $('joyKnob').classList.add('art'); }
   }
 
   applyTexts() {

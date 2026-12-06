@@ -183,6 +183,7 @@ export class Render {
         charge: e.state === 'fire' ? Math.min(1, e.fireT / FIRE.charge) : 0,
         buried: e.spec.phase && !w.isDug(Math.round(e.x), Math.round(e.y)),
         digging: e.digging,
+        angry: !e.flee && Math.hypot(e.x - p.x, e.y - p.y) < 3.2, // Popeye yakınken kızgın kareler
       });
       c.restore();
     }

@@ -97,6 +97,7 @@ requestAnimationFrame(loadingFrame);
   ui.applyTexts();
   setProgress(0.15);
   await loadSprites();
+  ui.applyArt();
   setProgress(0.3);
   await audio.preload((p) => setProgress(0.3 + p * 0.7));
   ads.init(audio);
