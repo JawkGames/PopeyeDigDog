@@ -198,8 +198,8 @@ export class Enemy {
       const i = w.idx(cx, cy);
       if (!w.dug[i] || w.kind[i] === KIND.LAVA || g.pdist[i] >= INF || i === this.origin) continue;
       const dp = Math.hypot(cx - p.x, cy - p.y), de = Math.hypot(cx - this.x, cy - this.y);
-      if (dp >= GHOST.minDist && de < bd) { bd = de; best = { x: cx, y: cy }; }
-      if (dp > fd) { fd = dp; far = { x: cx, y: cy }; }
+      if (dp >= GHOST.minDist && de >= GHOST.minTravel && de < bd) { bd = de; best = { x: cx, y: cy }; }
+      if (de >= GHOST.minTravel && dp > fd) { fd = dp; far = { x: cx, y: cy }; }
     }
     return best || far;
   }

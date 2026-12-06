@@ -1,7 +1,7 @@
 // Çizim: gökyüzü, toprak (kazıldıkça oyulan tuval), nesneler, karakterler, efektler.
 // Her şey "kare birimi"nde çizilir; tuval kare boyuna (T piksel) ölçeklenir.
 
-import { ROWS, VIEW_ROWS, MIN_COLS, MAX_COLS, TUNNEL_R, MAX_TILE_PX, DX, DY, FIRE, ROCK } from './config.js';
+import { ROWS, VIEW_ROWS, MIN_COLS, MAX_COLS, TUNNEL_R, MAX_TILE_PX, DX, DY, FIRE, ROCK, GHOST } from './config.js';
 import { KIND } from './world.js';
 import { INK, prep, TAU, circ, text, tone } from './cizim/lib.js';
 import { drawPopeye } from './cizim/popeye.js';
@@ -174,7 +174,7 @@ export class Render {
       if (!e.alive || e.state === 'ghost') continue;
       c.save();
       c.translate(e.x, e.y);
-      if (e.wait > 0 && Math.floor(t * 12) % 2) c.globalAlpha = 0.5;
+      if (e.wait > GHOST.wait / 2) c.globalAlpha = 0.3; // ortaya çıkınca tek sönüp yanma
       if (e.lookX < 0) c.scale(-1, 1);
       drawEnemy(c, e.type, {
         anim: e.anim * (e.state === 'inflated' ? 0.35 : 1),
