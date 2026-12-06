@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#2b1810">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Popeye Dig Dog</title>
+  <link rel="icon" type="image/png" href="./assets/icons/favicon.png">
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <!-- Yükleme: kapak siyah-beyazdan soldan sağa renklenir -->
+  <div id="loading">
+    <canvas id="coverGray"></canvas>
+    <canvas id="coverColor"></canvas>
+    <div id="loadText" data-i18n="loading">Loading…</div>
+  </div>
+
+  <!-- Ana menü (arka plan sahnesi ve logo tuvale çizilir) -->
+  <div id="menu" class="hidden">
+    <div id="menuGrid">
+      <button class="btn big" id="btnContinue" data-i18n="continue"></button>
+      <button class="btn big" id="btnPlay" data-i18n="play"></button>
+      <button class="btn" id="btnLevels" data-i18n="levels"></button>
+      <button class="btn" id="btnHowto" data-i18n="howto"></button>
+    </div>
+    <div class="corner">
+      <button class="ico" id="btnLang"></button>
+      <button class="ico" id="btnSoundMenu"></button>
+      <button class="ico web-only" id="btnFsMenu"></button>
+    </div>
+    <div id="credit"></div>
+  </div>
+
+  <!-- Oyun içi gösterge -->
+  <div id="hud" class="hidden">
+    <div class="hud-left">
+      <div id="hudStage"></div>
+      <div id="hudLives"></div>
+      <div id="hudLeft"></div>
+    </div>
+    <div class="hud-mid">
+      <div id="hudScore">0</div>
+      <div id="hudBest"></div>
+    </div>
+    <div class="hud-right">
+      <button class="ico glow" id="btnBoost"></button>
+      <button class="ico web-only" id="btnFs"></button>
+      <button class="ico" id="btnSound"></button>
+      <button class="ico" id="btnPause"></button>
+    </div>
+    <div id="hudBoosts"></div>
+  </div>
+
+  <!-- Dokunmatik tuşlar (bilgisayarda da görünür) -->
+  <div id="touch" class="hidden">
+    <div id="joyZone"><div id="joyBase"><div id="joyKnob"></div></div></div>
+    <button id="boostBtn" class="glow"></button>
+    <button id="pumpBtn"></button>
+  </div>
+
+  <div id="banner" class="hidden"></div>
+  <div id="toasts"></div>
+  <div id="modal" class="hidden"><div id="panel" class="panel"></div></div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

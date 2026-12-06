@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>ikon</title></head><body>
+<script type="module">
+// Uygulama ikonlarını üretir: tools/ikon_uret.py bu sayfayı açıp window.ikon(boy, oran) çağırır.
+import { drawIcon } from '../js/cizim/sahne.js';
+window.ikon = (S, k) => {
+  const cv = document.createElement('canvas');
+  cv.width = S; cv.height = S;
+  drawIcon(cv.getContext('2d'), S, k);
+  return cv.toDataURL('image/png');
+};
+window.hazir = true;
+</script></body></html>

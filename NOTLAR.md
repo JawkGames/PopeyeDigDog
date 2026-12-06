@@ -1,0 +1,70 @@
+# Popeye Dig Dog — proje notları
+
+- Tür: klasik "toprağı kaz, düşmanı pompayla şişirip patlat, kaya düşür" oyunu; Popeye (1929) ve kendi düşmanlarımızla.
+- Motor: Phaser yok; saf JavaScript + Canvas 2D (ES modülleri, derleme adımı yok). **Tüm görseller kodla çizilir** (resim dosyası yok).
+- Sürüm: `js/config.js` → `META.surum` (her değişiklikte artır; Android sürüm adı da buradan okunur).
+- Yatay oyun. Alan yüksekliği sabit (1 gökyüzü + 1 yeryüzü + 8 toprak satırı), genişlik ekran oranına göre 16–30 sütun (`render.viewCols`); alan ekranı doldurur.
+
+## Dosyalar
+- `js/config.js` — tüm sabitler ve tablolar: `AD_CONFIG`, `PLAYER`, `ENEMY_SPECS`, `BOOST_SPECS`, `DROP_ORDER`, `WORLDS`, `TREATS`, `levelSpec(n)`, `dropFor(n)`.
+- `js/world.js` — toprak modeli (kare ortası `dug` + dört yöne `stub` kolları; ince duvar ve yarım tünel korunur).
+- `js/levelgen.js` — bölüm üretici (bölüm no + sütun sayısından hep aynı bölüm; tohumlu rastgele).
+- `js/game.js` — kurallar: puan, çarpışma, kaya/TNT, güç düşürme, ölüm/devam. `js/player.js`, `js/enemy.js`, `js/rock.js`, `js/boosts.js`.
+- `js/render.js` — çizim sırası, kazıldıkça oyulan toprak tuvali, karanlık bölüm ışığı.
+- `js/cizim/` — kodla çizim: `lib.js` (ortak yardımcılar), `popeye.js`, `dusmanlar.js`, `nesneler.js` (kaya, elmas, TNT, boru, lav, ödüller, güç ikonları), `zemin.js` (toprak dokusu, gökyüzü, süsler), `sahne.js` (kapak/menü, logo, ikon).
+- `js/ui.js` + `index.html` + `css/style.css` — menü, HUD, pencereler. `js/input.js` — klavye + joystick + pompa düğmesi.
+- `js/ads.js` — AdMob (uygulamada gerçek reklam, tarayıcıda "TEST" perdesi). `js/platform.js` — uygulama/tarayıcı tespiti (`web-only` sınıfı uygulamada gizlenir).
+- `js/audio.js` — OGG efektler + kodla çalınan özgün müzik. `js/i18n.js` + `js/lang/` — 16 dil (pencereden seçilir).
+- `tools/cizimler.html` — tüm çizimlerin büyük önizlemesi. `tools/ikon_uret.py` — uygulama ikonlarını çizimden üretir.
+- Geliştirici kancası: adres sonuna `?debug` → konsolda `__pdd.game`, `__pdd.ui`...
+
+## Oynanış kuralları
+- 64 bölüm = 8 dünya × 8 bölüm. Her dünya yeni bir düşman ve çevre öğesi getirir:
+  1 Kumsal (köstebek, semender) · 2 Orman (solucan, kazılamayan taş) · 3 Kil (yarasa, TNT) · 4 Buz (zırhlı böcek) ·
+  5 Mantar (ikiye bölünen balçık, ışınlanma borusu) · 6 Lav (kendi tünelini kazan yengeç, lav) · 7 Kristal (hayalet, karanlık bölüm, bol elmas) · 8 Altın (hepsi).
+- Zıpkın düşmana saplanır; pompa tuşuna bas / basılı tut → şişer, `need` pompada patlar. Pompalamayı bırakınca söner.
+- Düşmanlar ara sıra toprağın içinden "göz" olarak geçer. Son kalan düşman yeryüzüne çıkıp kaçar.
+- Kayanın altı kazılıp çekilince düşer; ezdiği düşman sayısına göre puan (`ROCK_SCORES`). 2 kaya düşünce ortada ödül çıkar.
+- Derin katmanda patlatmak daha çok puan (`POP_SCORES`); ateş püskürteni yandan patlatmak 2 kat.
+- Müzik klasik oyundaki gibi yalnızca Popeye yürürken ilerler.
+- Her bölümde 1 düşman ölünce güç düşürür (`dropFor`): sıra azdan çoğa (mıknatıs → hız → kazma → menzil → pompa → skor → yavaşlatma → kask → kalkan → çift zıpkın → can), her güç kendi içinde 1→3 kademe güçlenir. Düşen güç bölüm boyunca sürer.
+
+## Reklam
+- Kimlikler `AD_CONFIG` içinde. Geçiş: bölüm sonunda "Sonraki Bölüm"e basınca (en az 60 sn arayla, ödüllüden sonra 45 sn sessiz).
+- Güç menüsü (şimşek / B tuşu): uzun ödüllü = bölüm boyunca, kısa ödüllü geçiş = `BOOST_SPECS.short` saniye. Reklam güçleri 2. kademe (`AD_TIER`).
+- Bölüm sonu: uzun ödüllü ile bölüm puanını 2 katla.
+- Oyun bitti: uzun reklam = öldüğün yerden aynen devam (`reviveHere`), kısa reklam = bölümün başından 1 canla (`restartStage`), reklamsız = dünyanın ilk bölümünden sıfırdan (`restartWorld`).
+
+## Android
+- Capacitor 8 + AdMob, paket `com.jawk.popeyedigdog`, yatay (sensorLandscape), gerçek tam ekran, R8 küçültme, donanım özellikleri zorunlu değil.
+- `mobil` dalına gönderince GitHub Actions derler (`.github/workflows/derle.yml`, `scripts/hazirla.js`); APK + AAB "son" sürüm sayfasına yüklenir. Ortak kuruluş anahtarıyla imzalanır.
+- İkonlar `android-res/` (şeffaf zeminli Popeye; `tools/ikon_uret.py` ile üretilir).
+
+## Sesler (hepsi CC0 — https://github.com/wyzowl/sfx-kit, OGG'ye çevrildi)
+| Dosya | Kaynak ses | Kullanım |
+|---|---|---|
+| pump | pops/pop-large-in | her pompa |
+| pop | pops/pop-large-bubble | düşman patlar |
+| harpoon | swishes-and-zips/zip-out-medium | zıpkın atışı |
+| deflate | shape-changes/transform-deflate | düşman söner |
+| wobble | notifications/notification-failure-wobble | kaya sallanır |
+| crash | impacts/impact-heavy-hard | kaya yere çarpar |
+| squash | impacts/impact-medium-firm | kaya düşman ezer |
+| fire | whooshes/whoosh-medium-hard | ateş püskürtme |
+| ghost | appear-and-vanish/appear-dissolve | toprağa giriş |
+| boom | booms-and-bass/boom-hit-strong | TNT patlar |
+| fuse | time/time-countdown | TNT fitili |
+| warp | bounce-spin-zoom/move-zoom-in | boru ile ışınlanma |
+| gem | money/money-coin-drop | elmas |
+| pickup | notifications/notification-success-sparkle | güç alma |
+| treat | notifications/notification-success-ding-ding | ödül yiyecek |
+| shield | impacts/impact-light-firm | kalkan / kask darbe karşılar |
+| life | notifications/notification-success-flourish | +1 can |
+| die | notifications/notification-failure-fall | Popeye ölür |
+| clear | notifications/notification-success-fanfare | bölüm tamam |
+| gameover | notifications/notification-failure-low | oyun bitti |
+| victory | celebration/celebration-fireworks | 64 bölüm bitti |
+| click | interface/click-button-medium | düğmeler |
+
+## Sürümler
+- v1.0.0: İlk sürüm. 64 bölüm, 9 düşman türü, 11 güç, reklam akışları, 16 dil, kodla çizim, Android derleme altyapısı.

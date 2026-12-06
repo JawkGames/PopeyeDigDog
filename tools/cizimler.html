@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Popeye Dig Dog — çizim önizleme</title>
+<style>body{margin:0;background:#3a2a20;color:#fff;font:14px sans-serif}canvas{display:block}</style></head>
+<body><canvas id="c" width="1500" height="1080"></canvas>
+<script type="module">
+// Oyundaki tüm kodla çizilen figürleri büyük boy gösterir (çizimleri değiştirince buradan bakılır).
+import { prep } from '../js/cizim/lib.js';
+import { drawPopeye, drawPopeyeHead } from '../js/cizim/popeye.js';
+import { drawEnemy, drawGhostEyes, ENEMY_COLORS } from '../js/cizim/dusmanlar.js';
+import { drawRock, drawStone, drawGem, drawTNT, drawPipe, drawLava, drawFlame, drawHarpoon, drawTreat, drawPickup, drawBoostIcon } from '../js/cizim/nesneler.js';
+import { BOOST_SPECS, TREATS, WORLDS } from '../js/config.js';
+const c = document.getElementById('c').getContext('2d'); prep(c);
+const S = 150; let x = 0, y = 0;
+const cell = (fn, bg = '#2b1810') => { c.save(); c.fillStyle = bg; c.fillRect(x * S + 2, y * S + 2, S - 4, S - 4); c.translate(x * S + S / 2, y * S + S / 2); c.scale(S * 0.95, S * 0.95); fn(); c.restore(); x++; if (x >= 10) { x = 0; y++; } };
+const row = () => { if (x) { x = 0; y++; } };
+for (const v of ['side', 'front', 'back']) for (const w of [0, 0.25, 0.5]) cell(() => drawPopeye(c, { view: v, walk: w, moving: true, pumpT: 9, time: 1 }));
+cell(() => drawPopeye(c, { view: 'side', walk: 0, moving: false, pumpT: 0.09, time: 1, helmet: true }));
+row();
+cell(() => drawPopeye(c, { view: 'front', walk: 0, moving: false, cheer: true, time: 1 }));
+cell(() => drawPopeye(c, { view: 'front', walk: 0, moving: false, dead: true, time: 1 }));
+cell(() => drawPopeyeHead(c));
+for (const w of ['beach', 'ice', 'lava', 'crystal', 'gold']) cell(() => drawRock(c, w));
+cell(() => drawRock(c, 'beach', { breakT: 0.4 }));
+cell(() => drawStone(c));
+row();
+for (const t of Object.keys(ENEMY_COLORS)) cell(() => drawEnemy(c, t, { anim: 0.3 }));
+cell(() => drawGhostEyes(c, { anim: 0, lx: 0.7, ly: 0.3, color: ENEMY_COLORS.mole }));
+row();
+for (const t of Object.keys(ENEMY_COLORS)) cell(() => { c.scale(0.7, 0.7); drawEnemy(c, t, { anim: 0.3, r: 0.8, charge: t === 'salamander' ? 1 : 0 }); });
+cell(() => { c.translate(-0.4, 0); drawFlame(c, 0.8, 0.1); });
+row();
+for (const id of Object.keys(BOOST_SPECS)) cell(() => drawBoostIcon(c, id), '#fff4d8');
+row();
+for (const t of TREATS) cell(() => drawTreat(c, t.id, 0));
+cell(() => drawPickup(c, 'twin', 0, 3));
+cell(() => drawGem(c, WORLDS[0].gem, 0.4));
+row();
+cell(() => drawTNT(c, 0, 0)); cell(() => drawTNT(c, 1, 0.02)); cell(() => drawPipe(c, 0.3)); cell(() => drawLava(c, 0.3, 1));
+cell(() => { c.translate(-0.4, 0); drawHarpoon(c, 0.6, 0); });
+</script></body></html>
