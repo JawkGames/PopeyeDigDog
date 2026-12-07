@@ -12,18 +12,20 @@ K = lambda p: os.path.join(KOK, p)
 SUTUN, C, TABAN = 7, 256, 247   # sayfa sütunu, hücre boyu, ayak tabanı (hücre içi piksel; popeye.webp ile aynı)
 # kare: döngüdeki kare sayısı · boy: şapka tepesinden tabana (hücre pikseli) · bas: tepe ölçülürken bakılan ham x aralığı
 # (kaldırılmış pompa boyu şişirmesin) · orta: yatay hizalama ('kutu' = tüm kareleri saran kutunun ortası, 'bas' = baş)
+# ilk: döngünün başladığı kare (GIF'in başı duruş olabilir)
 YONLER = {
-    'yuru': dict(kare=14, boy=240, bas=None, orta='kutu', kay=4),
-    'on':   dict(kare=14, boy=240, bas=None, orta='bas', kay=0),
-    'arka': dict(kare=13, boy=226, bas=(270, 360), orta='bas', kay=0),
+    'yuru': dict(ilk=8, kare=12, boy=240, bas=None, orta='bas', kay=0),
+    'on':   dict(ilk=11, kare=12, boy=240, bas=None, orta='bas', kay=0),
+    'arka': dict(ilk=9, kare=12, boy=226, bas=(110, 250), orta='bas', kay=0),
 }
+ADA_TOL = None  # gövde içinde kalan arka plan adalarını silme eşiği; None = silme (beyaz tulum arka planla aynı renk, delik açıyor)
 
-def kareler(yol, adet):
+def kareler(yol, ilk, adet):
     im = Image.open(yol)
     im.seek(0)
     BG = np.array(im.convert('RGB').getpixel((5, 5)))
     out = []
-    for i in range(adet):
+    for i in range(ilk, ilk + adet):
         im.seek(i)
         rgb = np.array(im.convert('RGB')).astype(int)
         acik = (rgb.max(2) - rgb.min(2) < 22) & (rgb.mean(2) > 150)      # arka plan + gölge: doygunluğu düşük açık gri-bej
@@ -33,7 +35,7 @@ def kareler(yol, adet):
         l2, n2 = ndimage.label(on)
         govde = ndimage.binary_fill_holes(l2 == 1 + int(np.argmax(ndimage.sum(on, l2, range(1, n2 + 1)))))  # en büyük parça
         # gövdenin içinde kalan arka plan adaları (kol-gövde arası, hortum halkası); baş bölgesine (şapka) dokunulmaz
-        l3, n3 = ndimage.label((np.abs(rgb - BG).max(2) <= 10) & govde)
+        l3, n3 = ndimage.label((np.abs(rgb - BG).max(2) <= ADA_TOL) & govde) if ADA_TOL is not None else (None, 0)
         for j in range(1, n3 + 1):
             ada = l3 == j
             if ada.sum() >= 35 and np.where(ada.any(1))[0].mean() > 140: govde &= ~ndimage.binary_dilation(ada)
@@ -45,7 +47,7 @@ def kareler(yol, adet):
 yol = K('assets/sprites/sprites.json')
 tum = json.load(open(yol))
 for yon, o in YONLER.items():
-    ks = kareler(K(f'tools/kaynak/popeye_{yon}_ham.gif'), o['kare'])
+    ks = kareler(K(f'tools/kaynak/popeye_{yon}_ham.gif'), o['ilk'], o['kare'])
     dilim = slice(*o['bas']) if o['bas'] else slice(None)
     ust = min(np.where(k[:, dilim].any(1))[0][0] for _, k in ks)
     alt = max(np.where(k.any(1))[0][-1] for _, k in ks)

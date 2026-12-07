@@ -664,8 +664,8 @@
   "x": -0.5311,
   "y": -0.579,
   "selfInflate": false,
-  "frames": 14,
-  "idle": 4
+  "frames": 12,
+  "idle": 1
  },
  "popeye_on": {
   "file": "popeye_on.webp",
@@ -675,8 +675,8 @@
   "x": -0.5311,
   "y": -0.579,
   "selfInflate": false,
-  "frames": 14,
-  "idle": 5
+  "frames": 12,
+  "idle": 10
  },
  "popeye_arka": {
   "file": "popeye_arka.webp",
@@ -686,7 +686,7 @@
   "x": -0.5311,
   "y": -0.579,
   "selfInflate": false,
-  "frames": 13,
-  "idle": 10
+  "frames": 12,
+  "idle": 3
  }
 }

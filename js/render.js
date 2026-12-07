@@ -16,7 +16,7 @@ const RIM = 0.075;                                   // tünel kenarındaki koyu
 const ROT = [-Math.PI / 2, 0, Math.PI / 2, Math.PI]; // yön -> açı
 const DARK_RES = 16;                                 // karanlık katmanı: kare başına piksel
 // Resimli Popeye'da pompa ağzının hücre içindeki yeri (0..1, yan bakış sağa). Zıpkın buradan çıkar.
-const MUZZLE_CELL = { side: [0.938, 0.532], front: [0.585, 0.7], back: [0.73, 0.1] };
+const MUZZLE_CELL = { side: [0.938, 0.532], front: [0.59, 0.6], back: [0.65, 0.1] };
 const muzzle = (view) => { const s = spriteInfo('popeye'), [fx, fy] = MUZZLE_CELL[view]; return [s.x + fx * s.size, s.y + fy * s.size]; };
 
 /** Resimli Popeye'ın o anki karesi: [sayfa, satır, sütun] */
