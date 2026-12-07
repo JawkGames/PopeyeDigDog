@@ -688,5 +688,27 @@
   "selfInflate": false,
   "frames": 12,
   "idle": 3
+ },
+ "popeye_pompa": {
+  "file": "popeye_pompa.webp",
+  "cols": 7,
+  "rows": 2,
+  "size": 1.0622,
+  "x": -0.5311,
+  "y": -0.579,
+  "selfInflate": false,
+  "frames": 10,
+  "idle": 1
+ },
+ "popeye_pompa_arka": {
+  "file": "popeye_pompa_arka.webp",
+  "cols": 7,
+  "rows": 2,
+  "size": 1.0622,
+  "x": -0.5311,
+  "y": -0.579,
+  "selfInflate": false,
+  "frames": 10,
+  "idle": 2
  }
 }

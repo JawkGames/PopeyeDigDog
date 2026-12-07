@@ -15,13 +15,17 @@ import { hasSprite, drawCell, drawItem, spriteInfo } from './sprites.js';
 const RIM = 0.075;                                   // tünel kenarındaki koyu şerit
 const ROT = [-Math.PI / 2, 0, Math.PI / 2, Math.PI]; // yön -> açı
 const DARK_RES = 16;                                 // karanlık katmanı: kare başına piksel
-// Resimli Popeye'da pompa ağzının hücre içindeki yeri (0..1, yan bakış sağa). Zıpkın buradan çıkar.
-const MUZZLE_CELL = { side: [0.938, 0.532], front: [0.59, 0.6], back: [0.65, 0.1] };
+// Resimli Popeye'da hortumun çıktığı yer (pompalama sayfasında ayak pompası; hücre içi 0..1, yan bakış sağa).
+// Zıpkın Popeye'ın altına çizildiği için gövdenin arkasından çıkar.
+const MUZZLE_CELL = { side: [0.53, 0.6], front: [0.53, 0.9], back: [0.5, 0.3] };
 const muzzle = (view) => { const s = spriteInfo('popeye'), [fx, fy] = MUZZLE_CELL[view]; return [s.x + fx * s.size, s.y + fy * s.size]; };
 
 /** Resimli Popeye'ın o anki karesi: [sayfa, satır, sütun] */
 // Yürüyüş sayfaları (görünüş -> sayfa): her biri tam bir adım döngüsü; kare sayısı ve duruş karesi kayıtta (frames, idle)
 const WALK_SHEET = { side: 'popeye_yuru', front: 'popeye_on', back: 'popeye_arka' };
+// Pompalama sayfaları (görünüş -> sayfa): kol yukarıdan aşağı tek basış; her pompa basışında PUMP_TIME içinde bir kez oynar
+const PUMP_SHEET = { side: 'popeye_pompa', front: 'popeye_pompa', back: 'popeye_pompa_arka' };
+const PUMP_TIME = 0.3;
 const WALK_FRAMES = 5; // yürüyüş sayacının bir biriminde oynayan kare: yürürken sn'de 12, kazarken 7.5 (GIF'in kendi hızı 10)
 
 function popeyeFrame(p, view, cheer, t) {
@@ -31,7 +35,12 @@ function popeyeFrame(p, view, cheer, t) {
     return ['popeye_eylem', 1, p.deadT < 0.6 ? 0 : 1];
   }
   if (cheer) return ['popeye_eylem', 2, Math.floor(t * 3) % 4];
-  if (view === 'side' && (p.harpoons.length || p.pumpT < 0.3)) {
+  const pumping = p.harpoons.length || p.pumpT < PUMP_TIME, pump = PUMP_SHEET[view];
+  if (pumping && hasSprite(pump)) {
+    const w = spriteInfo(pump), f = p.pumpT < PUMP_TIME ? Math.min(w.frames - 1, Math.floor((p.pumpT / PUMP_TIME) * w.frames)) : 0;
+    return [pump, Math.floor(f / w.cols), f % w.cols];
+  }
+  if (view === 'side' && pumping) {
     const hit = p.harpoons.some((h) => h.state === 'hit');
     return ['popeye_eylem', 0, p.pumpT < 0.15 ? (hit ? 3 : 1) : hit ? 2 : 0];
   }

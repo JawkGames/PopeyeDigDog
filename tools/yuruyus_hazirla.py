@@ -1,4 +1,4 @@
-"""Popeye yürüyüş sayfaları: düz arka planlı GIF'lerden (tools/kaynak/popeye_<yön>_ham.gif) bir tam yürüyüş döngüsünü
+"""Popeye yürüyüş ve pompalama sayfaları: düz arka planlı GIF'lerden (tools/kaynak/popeye_<yön>_ham.gif) bir tam yürüyüş döngüsünü
 alır, arka planı / ayak gölgesini / pipo dumanını siler, popeye.webp ile aynı ölçü ve ayak hizasında 7 sütunlu sayfaya
 dizer (assets/sprites/popeye_<yön>.webp) ve kayda ekler (idle: ayakların en yakın olduğu duruş karesi).
 Yan yürüyüş oyunda sola aynalanır. Kullanım: python3 tools/yuruyus_hazirla.py"""
@@ -17,10 +17,13 @@ YONLER = {
     'yuru': dict(ilk=8, kare=12, boy=240, bas=None, orta='bas', kay=0),
     'on':   dict(ilk=11, kare=12, boy=240, bas=None, orta='bas', kay=0),
     'arka': dict(ilk=9, kare=12, boy=226, bas=(110, 250), orta='bas', kay=0),
+    # pompalama (kol yukarıdan aşağı tek basış): yan ve ön görünüş aynı sayfayı kullanır; kes = ayak tabanının altını sil (yere uzanan hortum)
+    'pompa':      dict(ilk=8, kare=10, boy=240, bas=None, orta='bas', kay=0),
+    'pompa_arka': dict(ilk=8, kare=10, boy=240, bas=None, orta='bas', kay=0, kes=True),
 }
-ADA_TOL = None  # gövde içinde kalan arka plan adalarını silme eşiği; None = silme (beyaz tulum arka planla aynı renk, delik açıyor)
+ADA_TOL, ADA_ALAN = 2, 150  # gövde içinde kalan arka plan adası (hortum halkası, kol arası): rengi arka planla neredeyse aynı ve büyük olmalı (beyaz tulumda küçük benekler de tutar, onlar silinmez)
 
-def kareler(yol, ilk, adet):
+def kareler(yol, ilk, adet, kes=False):
     im = Image.open(yol)
     im.seek(0)
     BG = np.array(im.convert('RGB').getpixel((5, 5)))
@@ -35,10 +38,18 @@ def kareler(yol, ilk, adet):
         l2, n2 = ndimage.label(on)
         govde = ndimage.binary_fill_holes(l2 == 1 + int(np.argmax(ndimage.sum(on, l2, range(1, n2 + 1)))))  # en büyük parça
         # gövdenin içinde kalan arka plan adaları (kol-gövde arası, hortum halkası); baş bölgesine (şapka) dokunulmaz
-        l3, n3 = ndimage.label((np.abs(rgb - BG).max(2) <= ADA_TOL) & govde) if ADA_TOL is not None else (None, 0)
+        l3, n3 = ndimage.label((np.abs(rgb - BG).max(2) <= ADA_TOL) & govde)
         for j in range(1, n3 + 1):
             ada = l3 == j
-            if ada.sum() >= 35 and np.where(ada.any(1))[0].mean() > 140: govde &= ~ndimage.binary_dilation(ada)
+            if ada.sum() >= ADA_ALAN: govde &= ~ndimage.binary_dilation(ada)
+        if kes:  # yere uzanan hortum: ayak tabanının altı ve ayak hizasında bacakların dışına taşan kısım atılır
+            ys = np.where(govde.any(1))[0]
+            genis = np.where(govde.sum(1) >= 90)[0]
+            govde[genis[-1] + 1:] = False
+            y0, y1 = ys[0], genis[-1]
+            xs = np.where(govde[int(y0 + (y1 - y0) * 0.5):int(y0 + (y1 - y0) * 0.85)].any(0))[0]
+            govde[y1 - 45:, :max(0, xs[0] - 8)] = False
+            govde[y1 - 45:, xs[-1] + 8:] = False
         a = np.array(Image.fromarray((govde * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(0.7))).astype(float)
         a = np.clip((a - 90) / 165 * 255 * 1.25, 0, 255)                  # kenarı hafif içeri al
         out.append((Image.fromarray(np.dstack([rgb, a]).astype('uint8'), 'RGBA'), govde))
@@ -47,7 +58,7 @@ def kareler(yol, ilk, adet):
 yol = K('assets/sprites/sprites.json')
 tum = json.load(open(yol))
 for yon, o in YONLER.items():
-    ks = kareler(K(f'tools/kaynak/popeye_{yon}_ham.gif'), o['ilk'], o['kare'])
+    ks = kareler(K(f'tools/kaynak/popeye_{yon}_ham.gif'), o['ilk'], o['kare'], o.get('kes', False))
     dilim = slice(*o['bas']) if o['bas'] else slice(None)
     ust = min(np.where(k[:, dilim].any(1))[0][0] for _, k in ks)
     alt = max(np.where(k.any(1))[0][-1] for _, k in ks)
