@@ -21,6 +21,7 @@ YONLER = {
     'pompa':      dict(ilk=8, kare=10, boy=240, bas=None, orta='bas', kay=0),
     'pompa_arka': dict(ilk=8, kare=10, boy=240, bas=None, orta='bas', kay=0, kes=True),
 }
+GENIS = 1.15  # karakter yatayda bu kadar genişletilir (boy aynı kalır); tüm sayfalarda aynı oran
 ADA_TOL, ADA_ALAN = 2, 150  # gövde içinde kalan arka plan adası (hortum halkası, kol arası): rengi arka planla neredeyse aynı ve büyük olmalı (beyaz tulumda küçük benekler de tutar, onlar silinmez)
 
 def kareler(yol, ilk, adet, kes=False):
@@ -68,12 +69,12 @@ for yon, o in YONLER.items():
     else:  # baş: üst %30'luk dilimin ağırlık merkezi
         bas_alt = int(ust + (alt - ust) * 0.3)
         cx = float(np.mean([np.where(k[ust:bas_alt])[1].mean() for _, k in ks]))
-    ox, oy = round(C / 2 - cx * s) + o['kay'], round(TABAN - alt * s)
+    ox, oy = round(C / 2 - cx * s * GENIS) + o['kay'], round(TABAN - alt * s)
     satir = -(-o['kare'] // SUTUN)
     sayfa = Image.new('RGBA', (SUTUN * C, satir * C), (0, 0, 0, 0))
     acik = []
     for i, (f, k) in enumerate(ks):
-        g = f.resize((round(f.width * s), round(f.height * s)), Image.LANCZOS)
+        g = f.resize((round(f.width * s * GENIS), round(f.height * s)), Image.LANCZOS)
         hucre = Image.new('RGBA', (C, C), (0, 0, 0, 0))
         hucre.paste(g, (ox, oy))
         sayfa.paste(hucre, ((i % SUTUN) * C, (i // SUTUN) * C))
