@@ -16,12 +16,13 @@ const RIM = 0.075;                                   // tünel kenarındaki koyu
 const ROT = [-Math.PI / 2, 0, Math.PI / 2, Math.PI]; // yön -> açı
 const DARK_RES = 16;                                 // karanlık katmanı: kare başına piksel
 // Resimli Popeye'da pompa ağzının hücre içindeki yeri (0..1, yan bakış sağa). Zıpkın buradan çıkar.
-const MUZZLE_CELL = { side: [0.938, 0.532], front: [0.52, 0.72], back: [0.745, 0.16] };
+const MUZZLE_CELL = { side: [0.938, 0.532], front: [0.585, 0.7], back: [0.73, 0.1] };
 const muzzle = (view) => { const s = spriteInfo('popeye'), [fx, fy] = MUZZLE_CELL[view]; return [s.x + fx * s.size, s.y + fy * s.size]; };
 
 /** Resimli Popeye'ın o anki karesi: [sayfa, satır, sütun] */
-const WALK_IDLE = 5;   // yan yürüyüş sayfasında duruş karesi (ayaklar yan yana)
-const WALK_RATE = 0.6; // yürüyüş sayacının bir biriminde döngünün ne kadarı oynar
+// Yürüyüş sayfaları (görünüş -> sayfa): her biri tam bir adım döngüsü; kare sayısı ve duruş karesi kayıtta (frames, idle)
+const WALK_SHEET = { side: 'popeye_yuru', front: 'popeye_on', back: 'popeye_arka' };
+const WALK_FRAMES = 5; // yürüyüş sayacının bir biriminde oynayan kare: yürürken sn'de 12, kazarken 7.5 (GIF'in kendi hızı 10)
 
 function popeyeFrame(p, view, cheer, t) {
   if (p.dead) {
@@ -34,9 +35,10 @@ function popeyeFrame(p, view, cheer, t) {
     const hit = p.harpoons.some((h) => h.state === 'hit');
     return ['popeye_eylem', 0, p.pumpT < 0.15 ? (hit ? 3 : 1) : hit ? 2 : 0];
   }
-  if (view === 'side' && hasSprite('popeye_yuru')) { // yan yürüyüş: kendi sayfasında tam bir adım döngüsü
-    const s = spriteInfo('popeye_yuru'), n = s.cols * s.rows, f = p.moving ? Math.floor(p.walkT * n * WALK_RATE) % n : WALK_IDLE;
-    return ['popeye_yuru', Math.floor(f / s.cols), f % s.cols];
+  const walk = WALK_SHEET[view];
+  if (hasSprite(walk)) {
+    const w = spriteInfo(walk), f = p.moving ? Math.floor(p.walkT * WALK_FRAMES) % w.frames : w.idle;
+    return [walk, Math.floor(f / w.cols), f % w.cols];
   }
   return ['popeye', view === 'side' ? 0 : view === 'front' ? 1 : 2, p.moving ? Math.floor(p.walkT * 4) % 4 : 0];
 }

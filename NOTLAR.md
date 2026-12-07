@@ -67,6 +67,7 @@
 | click | interface/click-button-medium | düğmeler |
 
 ## Sürümler
+- v1.6.8: Ön (aşağı) ve arka (yukarı) yürüyüş de kullanıcının GIF'lerinden: `popeye_on.webp` (14 kare), `popeye_arka.webp` (13 kare). `tools/yuruyus_hazirla.py` üç yönü tek tablodan (`YONLER`) üretir; kare sayısı ve duruş karesi kayıtta (`frames`, `idle`). `render.js` `WALK_SHEET` görünüşe göre sayfayı seçer; zıpkın çıkış noktası yeni pompaya göre (`MUZZLE_CELL`). Kareler GIF hızına yakın oynar (`WALK_FRAMES`: yürürken 12 kare/sn). Not: v1.6.6'da sayfalar eklenmiş ama oyuna bağlanmamıştı.
 - v1.6.5: Popeye yan yürüyüşü kullanıcının GIF'inden: 14 karelik tam döngü, ayrı sayfa `popeye_yuru.webp` (7x2; `tools/yuruyus_hazirla.py`, kaynak `tools/kaynak/popeye_yuru_ham.gif`; arka plan, gölge ve pipo dumanı silinir). `popeyeFrame` yan görünüşte bu sayfayı kullanır (duruş karesi `WALK_IDLE`), sola aynalanır. Ön/arka yürüyüş eski sayfada.
 - v1.6.4: Yeryüzü süsleri tek tek tutulur (`layoutDeco` / `drawDeco`, `render.decos`): altında yüzeye değen kazı olunca (`undermined`: yüzeyden inen kuyu ya da ilk sıra tüneli) çöküp kaybolur. Taban üst bandın renk dönüşü çizgisine oturur (`DECO_SINK = 0.03`). Süsün yere değen aralığı kayıtta (`_deco.bases`, `zemin_hazirla.py` `taban`); o aralıkta ot öbeği çıkmaz (`makeDirt(…, decoSpans)`). Ot: gölgeli yarı + yer gölgesi, kumsal otu palmiye dibindeki yeşile çekildi.
 - v1.6.3: Test kısayolu (yalnız tarayıcı): P sonraki bölüm, O önceki bölüm (`ui.js` `input.onKey`). Duraklatma klavyede artık yalnız Esc.
