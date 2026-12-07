@@ -67,6 +67,7 @@
 | click | interface/click-button-medium | düğmeler |
 
 ## Sürümler
+- v1.4.1: Oyun başlarken donma düzeltildi: HUD'daki düşman ikonu resimli köstebeği tuvale çizip `toDataURL` ile alıyordu ('tainted canvas' hatası döngüyü durduruyordu). Artık `assets/ui/dusman_<tür>.webp` dosyası kullanılıyor; **kural: resim çizilmiş tuval asla dışa aktarılmaz**, arayüz görselleri hep ayrı dosya.
 - v1.4.0: Popeye dışındaki tüm görseller Codex'in ürettiği resimlerden: 8 düşman sayfası (4x3: hareket / kızgın-kazma-ateş / şişme; `tools/kaynak/<tür>_ham.png`) ve tek sayfada 48 sabit nesne + arayüz (`tools/kaynak/nesneler_ham.png`, `tools/nesne_hazirla.py` → `assets/sprites/nesneler.webp` + `assets/ui/`): kayalar, taş, elmaslar, TNT, boru, lav, alev, zıpkın ucu + hortum, ödüller, güç ikonları, joystick, pompa ve şimşek düğmesi. Resmi olmayan her şey eskisi gibi kodla çizilir. Popeye yakınken düşman kızgın karelerini kullanır.
 - v1.3.0: Resimli düşman altyapısı (`js/sprites.js`, `assets/sprites/sprites.json`, `tools/gorsel_hazirla.py`): kaydı olan düşman kare sayfasından, olmayan kodla çizilir. İlk deneme: ateş püskürten düşman (salamander) Codex'in ürettiği 4x3 sayfadan (yürüme / ateş / şişme); ham dosya `tools/kaynak/salamander_ham.png`.
 - v1.2.4: Geçit kuralı ilk haline döndü (yürüme / düşman: kollar toplamı 1 olunca açık; v1.2.1-1.2.2 eşiği kaldırıldı). Yalnızca zıpkın görünen boşluğa bakar (`world.lineClear`): yara yara gelip öbür tünelle birleşilen anda zıpkın aradan geçer.

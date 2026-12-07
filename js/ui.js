@@ -8,7 +8,7 @@ import { drawBoostIcon } from './cizim/nesneler.js';
 import { drawPopeyeHead } from './cizim/popeye.js';
 import { drawEnemy } from './cizim/dusmanlar.js';
 import { prep } from './cizim/lib.js';
-import { itemURL } from './sprites.js';
+import { itemURL, hasSprite } from './sprites.js';
 
 const $ = (id) => document.getElementById(id);
 const svg = (body) => `<svg viewBox="0 0 24 24" aria-hidden="true">${body}</svg>`;
@@ -41,13 +41,16 @@ function drawnURL(key, draw) {
     c.translate(56, 56);
     c.scale(104, 104);
     draw(c);
-    urlCache.set(key, cv.toDataURL());
+    let url = '';
+    try { url = cv.toDataURL(); } catch (_) { /* tuvale dış kaynaklı resim çizildiyse dışa aktarılamaz */ }
+    urlCache.set(key, url);
   }
   return urlCache.get(key);
 }
 export const boostIconURL = (id) => itemURL(id) || drawnURL(`b:${id}`, (c) => drawBoostIcon(c, id));
 const lifeURL = () => drawnURL('life', (c) => drawPopeyeHead(c));
-const foeURL = () => drawnURL('foe', (c) => drawEnemy(c, 'mole', { anim: 0 }));
+// Resimli düşman varsa hazır dosyası kullanılır (resim çizilmiş tuval dışa aktarılamaz: 'tainted canvas')
+const foeURL = () => (hasSprite('mole') ? './assets/ui/dusman_mole.webp' : drawnURL('foe', (c) => drawEnemy(c, 'mole', { anim: 0 })));
 
 export class UI {
   constructor({ save, audio, loc, input }) {

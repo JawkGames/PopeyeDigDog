@@ -34,6 +34,9 @@ kayit = {
 }
 os.makedirs(os.path.join(KOK, 'assets/sprites'), exist_ok=True)
 im.save(os.path.join(KOK, 'assets/sprites', f'{tur}.webp'), 'WEBP', quality=92, method=6)
+# arayüz (HTML) için ilk kare tek dosya: tuvalden dışa aktarım (toDataURL) başka kaynaktan gelen resimde yasak
+os.makedirs(os.path.join(KOK, 'assets/ui'), exist_ok=True)
+im.crop((x0, y0, x1, y1)).save(os.path.join(KOK, f'assets/ui/dusman_{tur}.webp'), 'WEBP', quality=92, method=6)
 yol = os.path.join(KOK, 'assets/sprites/sprites.json')
 tum = json.load(open(yol)) if os.path.exists(yol) else {}
 tum[tur] = kayit
