@@ -67,6 +67,7 @@
 | click | interface/click-button-medium | düğmeler |
 
 ## Sürümler
+- v1.5.1: Gökyüzleri ikişer ikişer yeniden üretildi (`tools/kaynak/gok1..4_ham.png`, daha yüksek çözünürlük). Süsler ızgaraya göre değil görünür parçalara göre ayrılıyor (`tools/zemin_hazirla.py` → susler): hücre sınırını aşan süs bölünmez, komşu parça karışmaz.
 - v1.5.0: Popeye resimden (kullanıcının verdiği 2 sayfa: `tools/kaynak/popeye_ham.png` yürüme sağ/aşağı/yukarı, `popeye_eylem_ham.png` pompalama / ölüm (sersem, düşme, ezilme, yanma) / sevinç; sola giderken ayna). Zıpkın pompa ağzından çıkar (`render.js` MUZZLE). Kask gücü başa kask resmi koyar. Can ikonu `assets/ui/popeye_bas.webp`. Zemin Codex resimlerinden (`tools/zemin_hazirla.py`): her dünyaya 4 toprak katmanı dokusu, çim/kar/kül şeridi, tünel içi dokusu, gökyüzü paneli (bulutlu, kod bulutları kapanır) ve 6 çeşit yeryüzü süsü. Kapak/menü sahnesi hâlâ kodla çizilir.
 - v1.4.2: Alev görseli düzeltildi: kesik büyük alev yerine orta alevin tamamı kullanılıyor ve yatay çevrildi (`tools/nesne_hazirla.py`).
 - v1.4.1: Oyun başlarken donma düzeltildi: HUD'daki düşman ikonu resimli köstebeği tuvale çizip `toDataURL` ile alıyordu ('tainted canvas' hatası döngüyü durduruyordu). Artık `assets/ui/dusman_<tür>.webp` dosyası kullanılıyor; **kural: resim çizilmiş tuval asla dışa aktarılmaz**, arayüz görselleri hep ayrı dosya.
