@@ -11,7 +11,7 @@
 - `js/levelgen.js` — bölüm üretici (bölüm no + sütun sayısından hep aynı bölüm; tohumlu rastgele).
 - `js/game.js` — kurallar: puan, çarpışma, kaya/TNT, güç düşürme, ölüm/devam. `js/player.js`, `js/enemy.js`, `js/rock.js`, `js/boosts.js`.
 - `js/render.js` — çizim sırası, kazıldıkça oyulan toprak tuvali, karanlık bölüm ışığı.
-- `js/cizim/` — kodla çizim: `lib.js` (ortak yardımcılar), `popeye.js`, `dusmanlar.js`, `nesneler.js` (kaya, elmas, TNT, boru, lav, ödüller, güç ikonları), `zemin.js` (toprak dokusu, gökyüzü, süsler), `sahne.js` (kapak/menü, logo, ikon).
+- `js/cizim/` — kodla çizim: `lib.js` (ortak yardımcılar), `popeye.js`, `dusmanlar.js`, `nesneler.js` (kaya, elmas, TNT, boru, lav, ödüller, güç ikonları), `toprak.js` (toprak, üst örtü, tünel içi), `zemin.js` (gökyüzü, süsler), `sahne.js` (kapak/menü, logo, ikon).
 - `js/ui.js` + `index.html` + `css/style.css` — menü, HUD, pencereler. `js/input.js` — klavye + joystick + pompa düğmesi.
 - `js/ads.js` — AdMob (uygulamada gerçek reklam, tarayıcıda "TEST" perdesi). `js/platform.js` — uygulama/tarayıcı tespiti (`web-only` sınıfı uygulamada gizlenir).
 - `js/audio.js` — OGG efektler + kodla çalınan özgün müzik. `js/i18n.js` + `js/lang/` — 16 dil (pencereden seçilir).
@@ -67,6 +67,7 @@
 | click | interface/click-button-medium | düğmeler |
 
 ## Sürümler
+- v1.6.0: Toprak, üst örtü ve tünel içi yeniden kodla (`js/cizim/toprak.js`; Codex zemin karoları kaldırıldı: bulanıklık, dikiş ve beyaz kesim izleri vardı). Ekran çözünürlüğünde boyanır: katman geçişli toprak, boya lekeleri, tortu çizgileri, kabartmalı çatlaklar, hacimli çakıllar, dünyaya özgü ayrıntılar (`SOIL`); üst örtü dünyaya göre (`TOP`/`TOP_OF`): kumsal kumu + kumul otu, sık çim + çiçek, kuru ot, kar + sarkıt, yosun + mantar, kül + kor, kristalli çim, altın çim. Gökyüzü ve süsler Codex resimlerinden kalır.
 - v1.5.1: Gökyüzleri ikişer ikişer yeniden üretildi (`tools/kaynak/gok1..4_ham.png`, daha yüksek çözünürlük). Süsler ızgaraya göre değil görünür parçalara göre ayrılıyor (`tools/zemin_hazirla.py` → susler): hücre sınırını aşan süs bölünmez, komşu parça karışmaz.
 - v1.5.0: Popeye resimden (kullanıcının verdiği 2 sayfa: `tools/kaynak/popeye_ham.png` yürüme sağ/aşağı/yukarı, `popeye_eylem_ham.png` pompalama / ölüm (sersem, düşme, ezilme, yanma) / sevinç; sola giderken ayna). Zıpkın pompa ağzından çıkar (`render.js` MUZZLE). Kask gücü başa kask resmi koyar. Can ikonu `assets/ui/popeye_bas.webp`. Zemin Codex resimlerinden (`tools/zemin_hazirla.py`): her dünyaya 4 toprak katmanı dokusu, çim/kar/kül şeridi, tünel içi dokusu, gökyüzü paneli (bulutlu, kod bulutları kapanır) ve 6 çeşit yeryüzü süsü. Kapak/menü sahnesi hâlâ kodla çizilir.
 - v1.4.2: Alev görseli düzeltildi: kesik büyük alev yerine orta alevin tamamı kullanılıyor ve yatay çevrildi (`tools/nesne_hazirla.py`).

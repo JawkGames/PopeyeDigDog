@@ -5,7 +5,7 @@
 import { deviceLanguage } from './lang/index.js';
 
 // Oyun sürümü (her değişiklikte artırılır; Android sürüm adı da buradan okunur)
-export const META = { surum: '1.5.1', ad: 'Popeye Dig Dog' };
+export const META = { surum: '1.6.0', ad: 'Popeye Dig Dog' };
 
 // ==================== REKLAM (AdMob) ====================
 export const AD_CONFIG = {

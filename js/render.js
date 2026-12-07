@@ -7,7 +7,8 @@ import { INK, prep, TAU, circ, text, tone } from './cizim/lib.js';
 import { drawPopeye } from './cizim/popeye.js';
 import { drawEnemy, drawGhostEyes, ENEMY_COLORS } from './cizim/dusmanlar.js';
 import { drawRock, drawGem, drawTNT, drawPipe, drawLava, drawFlame, drawHarpoon, drawTreat, drawPickup } from './cizim/nesneler.js';
-import { makeDirt, makeSky, makeCavePattern, drawClouds } from './cizim/zemin.js';
+import { makeSky, drawClouds } from './cizim/zemin.js';
+import { makeDirt, makeCavePattern } from './cizim/toprak.js';
 import { drawCover } from './cizim/sahne.js';
 import { hasSprite, drawCell, drawItem, spriteInfo } from './sprites.js';
 
@@ -83,7 +84,7 @@ export class Render {
     this.terrain.height = this.dirt.height;
     this.tctx = this.terrain.getContext('2d');
     this.sky = makeSky(L, this.W, this.oy + T, T, this.ox);
-    this.cave = makeCavePattern(this.ctx, L.spec.world.cave, T, L.spec.w);
+    this.cave = makeCavePattern(this.ctx, L.spec.world.cave, T);
     this.rim = tone(L.spec.world.rim, 0);
     if (L.spec.dark) {
       this.dark = document.createElement('canvas');
