@@ -134,8 +134,8 @@ export function drawLava(c, t = 0, seed = 0) {
 // ---------- ateş (sağa doğru uzanır) ----------
 export function drawFlame(c, len, t) {
   if (len <= 0) return;
-  const fh = 0.8 + Math.sin(t * 40) * 0.06;
-  if (drawItem(c, 'flame3', len + 0.15, fh, -0.05, -fh / 2)) return;
+  const fh = 1.25 + Math.sin(t * 40) * 0.08;
+  if (drawItem(c, 'flame3', len + 0.1, fh, 0, -fh / 2)) return;
   for (const [col, w, k] of [['#e8421a', 0.34, 1], ['#ff9a1f', 0.24, 0.9], ['#ffe36b', 0.13, 0.75]]) {
     const L = len * k, f = Math.sin(t * 40 + k * 7) * 0.03;
     c.beginPath();
