@@ -4,6 +4,7 @@
 import { BOOST_SPECS, LEVEL_COUNT, STAGES_PER_WORLD, WORLDS, META, stageLabel } from './config.js';
 import { LANGUAGES } from './lang/index.js';
 import { ads } from './ads.js';
+import { platform } from './platform.js';
 import { drawBoostIcon } from './cizim/nesneler.js';
 import { drawPopeyeHead } from './cizim/popeye.js';
 import { drawEnemy } from './cizim/dusmanlar.js';
@@ -98,7 +99,13 @@ export class UI {
     });
     this.input.onKey = (code) => {
       if (!game.inLevel) return false;
-      if (code === 'Escape' || code === 'KeyP') { if (this.panel === 'pause') this.close(); else if (!this.panel) this.pause(); return true; }
+      // test kısayolu (yalnız tarayıcı): P sonraki, O önceki bölüm
+      if ((code === 'KeyP' || code === 'KeyO') && !platform.isNativeApp()) {
+        const n = game.levelNo + (code === 'KeyP' ? 1 : -1);
+        if (!this.panel && n >= 1 && n <= LEVEL_COUNT) game.loadLevel(n);
+        return true;
+      }
+      if (code === 'Escape') { if (this.panel === 'pause') this.close(); else if (!this.panel) this.pause(); return true; }
       if (code === 'KeyB' && !this.panel) { this.openBoosts(); return true; }
       return false;
     };
