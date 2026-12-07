@@ -72,7 +72,7 @@ export function atlasCell(name, c, r) {
   if (!a || c >= a.cols || r >= a.rows) return null;
   const i = r * a.cols + c, k = a.cw / 160;
   const b = a.boxes ? a.boxes[i].map((v) => v * k) : [0, 0, a.cw, a.ch];
-  return { img: a.img, sx: c * a.cw, sy: r * a.ch, sw: a.cw, sh: a.ch, box: b };
+  return { img: a.img, sx: c * a.cw, sy: r * a.ch, sw: a.cw, sh: a.ch, box: b, base: a.bases ? a.bases[i] : [0, 1] };
 }
 
 /** Bir sayfanın tek hücresi: (row, col) -> sayfadaki konumu kare birimine yerleştirir. Çizdiyse true. */

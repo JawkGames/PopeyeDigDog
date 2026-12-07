@@ -67,6 +67,8 @@
 | click | interface/click-button-medium | düğmeler |
 
 ## Sürümler
+- v1.6.5: Popeye yan yürüyüşü kullanıcının GIF'inden: 14 karelik tam döngü, ayrı sayfa `popeye_yuru.webp` (7x2; `tools/yuruyus_hazirla.py`, kaynak `tools/kaynak/popeye_yuru_ham.gif`; arka plan, gölge ve pipo dumanı silinir). `popeyeFrame` yan görünüşte bu sayfayı kullanır (duruş karesi `WALK_IDLE`), sola aynalanır. Ön/arka yürüyüş eski sayfada.
+- v1.6.4: Yeryüzü süsleri tek tek tutulur (`layoutDeco` / `drawDeco`, `render.decos`): altında yüzeye değen kazı olunca (`undermined`: yüzeyden inen kuyu ya da ilk sıra tüneli) çöküp kaybolur. Taban üst bandın renk dönüşü çizgisine oturur (`DECO_SINK = 0.03`). Süsün yere değen aralığı kayıtta (`_deco.bases`, `zemin_hazirla.py` `taban`); o aralıkta ot öbeği çıkmaz (`makeDirt(…, decoSpans)`). Ot: gölgeli yarı + yer gölgesi, kumsal otu palmiye dibindeki yeşile çekildi.
 - v1.6.3: Test kısayolu (yalnız tarayıcı): P sonraki bölüm, O önceki bölüm (`ui.js` `input.onKey`). Duraklatma klavyede artık yalnız Esc.
 - v1.6.2: Süs tabanı üst bandın tepesine alındı (`DECO_SINK = -0.06`), sarkan kenarın üstüne binmez. Kumsal toprağı eski Codex karosunun pastel/koyu tonlarına çekildi (`WORLDS.beach.strata`).
 - v1.6.1: Yeryüzü süsleri (ağaç, kaya, tabela…) gökyüzü tuvalinden ayrıldı: `makeDeco` saydam katmanı toprak üst örtüsünün önüne, karakterlerin arkasına basılır (`render.deco`). Sağdaki bölüm bayrakları kaldırıldı (`flags`, `drawFlag` silindi).

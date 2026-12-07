@@ -7,7 +7,7 @@ import { INK, prep, TAU, circ, text, tone } from './cizim/lib.js';
 import { drawPopeye } from './cizim/popeye.js';
 import { drawEnemy, drawGhostEyes, ENEMY_COLORS } from './cizim/dusmanlar.js';
 import { drawRock, drawGem, drawTNT, drawPipe, drawLava, drawFlame, drawHarpoon, drawTreat, drawPickup } from './cizim/nesneler.js';
-import { makeSky, makeDeco, drawClouds } from './cizim/zemin.js';
+import { makeSky, layoutDeco, drawDeco, drawClouds } from './cizim/zemin.js';
 import { makeDirt, makeCavePattern } from './cizim/toprak.js';
 import { drawCover } from './cizim/sahne.js';
 import { hasSprite, drawCell, drawItem, spriteInfo } from './sprites.js';
@@ -20,6 +20,9 @@ const MUZZLE_CELL = { side: [0.938, 0.532], front: [0.52, 0.72], back: [0.745, 0
 const muzzle = (view) => { const s = spriteInfo('popeye'), [fx, fy] = MUZZLE_CELL[view]; return [s.x + fx * s.size, s.y + fy * s.size]; };
 
 /** Resimli Popeye'ın o anki karesi: [sayfa, satır, sütun] */
+const WALK_IDLE = 5;   // yan yürüyüş sayfasında duruş karesi (ayaklar yan yana)
+const WALK_RATE = 0.6; // yürüyüş sayacının bir biriminde döngünün ne kadarı oynar
+
 function popeyeFrame(p, view, cheer, t) {
   if (p.dead) {
     if (p.squashed) return ['popeye_eylem', 1, 2];
@@ -31,7 +34,22 @@ function popeyeFrame(p, view, cheer, t) {
     const hit = p.harpoons.some((h) => h.state === 'hit');
     return ['popeye_eylem', 0, p.pumpT < 0.15 ? (hit ? 3 : 1) : hit ? 2 : 0];
   }
+  if (view === 'side' && hasSprite('popeye_yuru')) { // yan yürüyüş: kendi sayfasında tam bir adım döngüsü
+    const s = spriteInfo('popeye_yuru'), n = s.cols * s.rows, f = p.moving ? Math.floor(p.walkT * n * WALK_RATE) % n : WALK_IDLE;
+    return ['popeye_yuru', Math.floor(f / s.cols), f % s.cols];
+  }
   return ['popeye', view === 'side' ? 0 : view === 'front' ? 1 : 2, p.moving ? Math.floor(p.walkT * 4) % 4 : 0];
+}
+
+/** Süsün oturduğu [a, b] aralığının (dünya sütunu) altında yüzeye değen kazı var mı: yüzeyden inen kuyu ya da ilk sıradaki tünel */
+function undermined(w, a, b) {
+  const r = TUNNEL_R, hit = (lo, hi) => lo < b && hi > a;
+  for (let cx = Math.max(0, Math.floor(a - r)); cx <= Math.min(w.cols - 1, Math.ceil(b + r)); cx++) {
+    const top = w.idx(cx, 0) * 4, i = w.idx(cx, 1), s = i * 4;
+    if ((w.stub[top + 2] > 0 || w.stub[s] > 0) && hit(cx - r, cx + r)) return true;
+    if (w.dug[i] && hit(cx - r - w.stub[s + 3], cx + r + w.stub[s + 1])) return true;
+  }
+  return false;
 }
 
 export class Render {
@@ -78,13 +96,17 @@ export class Render {
     this.T = T;
     this.ox = (this.W - L.cols * T) / 2;
     this.oy = this.H - ROWS * T;
-    this.dirt = makeDirt(L, T);
+    // yeryüzü süsleri: yerleşim bir kez; toprak üstü otları süslerin oturduğu yerde çıkmaz
+    const left = this.ox / T + 0.5; // ekran karesi -> dünya sütunu farkı
+    this.decos = layoutDeco(L, this.W / T);
+    for (const d of this.decos) d.cols = [d.span[0] - left, d.span[1] - left];
+    this.decoFresh = true;
+    this.dirt = makeDirt(L, T, this.decos.map((d) => d.cols));
     this.terrain = document.createElement('canvas');
     this.terrain.width = this.dirt.width;
     this.terrain.height = this.dirt.height;
     this.tctx = this.terrain.getContext('2d');
     this.sky = makeSky(L, this.W, this.oy + T, T);
-    this.deco = makeDeco(L, this.W, this.oy + T, T);
     this.cave = makeCavePattern(this.ctx, L.spec.world.cave, T);
     this.rim = tone(L.spec.world.rim, 0);
     if (L.spec.dark) {
@@ -173,7 +195,11 @@ export class Render {
       c.fillRect(-8, ground, this.ox + 8, this.H);
       c.fillRect(this.ox + L.cols * T, ground, this.ox + 8, this.H);
     }
-    c.drawImage(this.deco, 0, 0); // ağaç, kaya, tabela: çimin önünde, karakterlerin arkasında
+    // ağaç, kaya, tabela: çimin önünde, karakterlerin arkasında; altı kazılan kaybolur
+    for (const d of this.decos) if (d.gone === null && undermined(w, d.cols[0], d.cols[1])) d.gone = this.decoFresh ? -1e9 : t;
+    this.decoFresh = false;
+    c.setTransform(T, 0, 0, T, sx, ground + sy);
+    drawDeco(c, this.decos, t);
     c.setTransform(T, 0, 0, T, this.ox + 0.5 * T + sx, this.oy + 0.5 * T + sy);
     const at = (x, y, fn, s = 1) => { c.save(); c.translate(x, y); if (s !== 1) c.scale(s, s); fn(); c.restore(); };
 
@@ -238,7 +264,7 @@ export class Render {
       const [sheet, row, col] = popeyeFrame(p, view, cheer, t);
       if (p.dead) c.globalAlpha = Math.max(0, 1 - Math.max(0, (p.deadT - 1.05) / 0.4));
       else if (!cheer && p.invuln > 0 && Math.floor(t * 14) % 2) c.globalAlpha = 0.45;
-      if ((sheet === 'popeye' ? view === 'side' : row < 2) && p.lookX < 0) c.scale(-1, 1);
+      if ((sheet === 'popeye_eylem' ? row < 2 : view === 'side') && p.lookX < 0) c.scale(-1, 1);
       drawCell(c, sheet, row, col);
       if (!p.dead && !cheer && g.boosts.has('helmet')) drawItem(c, 'helmet', 0.46, 0.37, -0.22, -0.6);
     } else if (p.dead) {

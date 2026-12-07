@@ -295,19 +295,34 @@ function blade(c, x, base, h, lean, w, col, edge) {
   c.lineJoin = 'round';
   if (edge) strokePath(c, edge, 0.022, 0.9);
   fillPath(c, col);
+  // gölgeli yarı (sağ taraf koyu)
+  c.beginPath();
+  c.moveTo(x + lean, base - h);
+  c.quadraticCurveTo(x + w * 0.8 + lean * 0.5, base - h * 0.5, x + w, base);
+  c.lineTo(x, base);
+  c.quadraticCurveTo(x + lean * 0.45, base - h * 0.5, x + lean, base - h);
+  fillPath(c, tone(col, -0.38), 0.75);
   c.beginPath(); c.moveTo(x - w * 0.2, base - h * 0.15); c.quadraticCurveTo(x + lean * 0.4, base - h * 0.6, x + lean * 0.95, base - h * 0.93);
   strokePath(c, tone(col, 0.4), w * 0.45, 0.55);
 }
 
 /** Bir öbek ot (ortası uzun, kenarları kısa ve dışa yatık) */
 function tuft(c, x, base, size, n, col, edge, R) {
+  if (!free(x, size * 0.6)) return;
+  c.beginPath(); c.ellipse(x, base + 0.012, size * 0.62, size * 0.11, 0, 0, TAU); fillPath(c, '#000000', 0.22); // yere düşen gölge
+  // dıştan içe: kenar yapraklar arkada ve koyu, orta yapraklar önde ve parlak
   const order = [];
   for (let i = 0; i < n; i++) order.push(i);
+  order.sort((p, q) => Math.abs(q - (n - 1) / 2) - Math.abs(p - (n - 1) / 2));
   for (const i of order) {
-    const t = n === 1 ? 0 : (i / (n - 1)) * 2 - 1;
-    blade(c, x + t * size * 0.5, base, size * (1.25 - Math.abs(t) * 0.6) * (0.8 + R() * 0.4), t * size * 0.55 + (R() - 0.5) * size * 0.2, size * 0.13, tone(col, (R() - 0.5) * 0.25), edge);
+    const t = n === 1 ? 0 : (i / (n - 1)) * 2 - 1, a = Math.abs(t);
+    blade(c, x + t * size * 0.5, base, size * (1.25 - a * 0.6) * (0.8 + R() * 0.4), t * size * 0.55 + (R() - 0.5) * size * 0.2, size * 0.15, tone(col, 0.18 - a * 0.42 + (R() - 0.5) * 0.12), edge);
   }
 }
+
+// Süslerin oturduğu aralıklar (dünya sütunu); buralarda ot öbeği ve küçük süs çıkmaz. makeDirt her çizimde belirler.
+let keepOut = [];
+const free = (x, m = 0.1) => !keepOut.some(([a, b]) => x > a - m && x < b + m);
 
 /** Toprağın üstüne oturan, alt kenarı damlalı örtü bandı (çim tabanı / kum / kar / kül) */
 function lip(c, x0, x1, top, depth, drop, col, R, bumps = 0) {
@@ -355,7 +370,7 @@ const TOP = {
     lip(c, x0, x1, 0.42, 0.11, 0.09, tone(col, -0.08), R);
     for (let x = x0 - 0.05; x < x1 + 0.1; x += 0.045 + R() * 0.03) blade(c, x, 0.5, 0.08 + R() * 0.11, (R() - 0.5) * 0.1, 0.026, tone(col, 0.05 + R() * 0.2), null);
     for (let x = x0 + R() * 0.6; x < x1; x += 0.7 + R() * 1.1) tuft(c, x, 0.48, 0.15 + R() * 0.08, 5, tone(col, 0.12), edge, R);
-    if (o.extra) for (let x = x0 + R(); x < x1; x += 0.6 + R() * 1.0) { c.save(); c.translate(x, 0.44); o.extra(c, R); c.restore(); c.globalAlpha = 1; }
+    if (o.extra) for (let x = x0 + R(); x < x1; x += 0.6 + R() * 1.0) { if (!free(x)) continue; c.save(); c.translate(x, 0.44); o.extra(c, R); c.restore(); c.globalAlpha = 1; }
   },
   // Kuru sarı ot: seyrek, sivri, uzun öbekler
   dry(c, W, x0, x1, R) {
@@ -423,8 +438,9 @@ const TOP_OF = {
   }],
 };
 
-/** Toprak dokusu. Tuval: cols*T × (ROWS-0.5)*T; sol üst köşe dünya (-0.5, 0) noktasıdır. */
-export function makeDirt(level, T) {
+/** Toprak dokusu; decoSpans: yeryüzü süslerinin oturduğu [a, b] aralıkları (dünya sütunu). Tuval: cols*T × (ROWS-0.5)*T; sol üst köşe dünya (-0.5, 0) noktasıdır. */
+export function makeDirt(level, T, decoSpans = []) {
+  keepOut = decoSpans;
   const { cols, world, spec } = level, W = spec.world;
   const cv = document.createElement('canvas');
   cv.width = Math.ceil(cols * T);

@@ -20,6 +20,14 @@ def kutu(hucre, esik=40, oran=0.0):
     dolu = [j for j in range(h) if sum(1 for i in range(0, w, 2) if a.getpixel((i, j))) > oran * w / 2]
     return (b[0], dolu[0], b[2], dolu[-1] + 1) if dolu else b
 
+def taban(im):
+    """Süsün yere değen kısmı: alt %10'luk şeritteki görünür piksellerin yatay aralığı (kutu genişliğinin oranı olarak)."""
+    import numpy as np
+    a = np.array(im.getchannel('A')) > 60
+    kol = np.where(a[int(a.shape[0] * 0.9):].any(axis=0))[0]
+    if not len(kol): return [0, 1]
+    return [round(float(kol[0]) / a.shape[1], 3), round(float(kol[-1] + 1) / a.shape[1], 3)]
+
 def susler():
     """Süsler ızgaraya göre değil, görünür parçalara (bağlı bölgeler) göre ayrılır: hücre sınırını aşan bir süs
     bölünmez, komşu hücreye taşan parça yanlış hücreye girmez. Her parça ağırlık merkezinin düştüğü hücreye aittir;
@@ -54,12 +62,12 @@ def susler():
         for r, g in enumerate(gruplar): hucre[(r, c)] = g
     C = 256
     out = Image.new('RGBA', (8 * C, 6 * C), (0, 0, 0, 0))
-    kutular = []
+    kutular, tabanlar = [], []
     for r in range(6):
         for c in range(8):
             parca = hucre.get((r, c), [])
             if not parca:
-                kutular.append([0, 0, 1, 1]); continue
+                kutular.append([0, 0, 1, 1]); tabanlar.append([0, 1]); continue
             x0 = min(p[1] for p in parca); y0 = min(p[2] for p in parca); x1 = max(p[3] for p in parca); y1 = max(p[4] for p in parca)
             maske = np.isin(etiket[y0:y1, x0:x1], [p[0] for p in parca])
             parcaim = src.crop((x0, y0, x1, y1))
@@ -71,9 +79,10 @@ def susler():
             out.paste(parcaim, (px, py), parcaim)
             # kutu hücre içi koordinatta, 160'lık ölçekte (atlasCell 160'a göre çevirir)
             f = 160 / C
+            tabanlar.append(taban(parcaim))
             kutular.append([round((px - c * C) * f, 2), round((py - r * C) * f, 2), round((px - c * C + parcaim.width) * f, 2), round((py - r * C + parcaim.height) * f, 2)])
     out.save(K('assets/sprites/susler.webp'), 'WEBP', quality=90, method=6)
-    return {'file': 'susler.webp', 'cols': 8, 'rows': 6, 'boxes': kutular}
+    return {'file': 'susler.webp', 'cols': 8, 'rows': 6, 'boxes': kutular, 'bases': tabanlar}
 
 def gok():
     """gok1..gok4_ham.png: her resimde üst üste 2 panel (sırayla dünya 1-2, 3-4, 5-6, 7-8). Panelin alt kenarı ufuk."""

@@ -131,38 +131,52 @@ export function makeSky(level, widthPx, groundPx, T) {
   return cv;
 }
 
-const DECO_SINK = -0.06; // süs tabanı üst bandın tepesine oturur (yer çizgisine göre, kare; eksi = yukarı), sarkan kenara taşmaz
-
-/** Yeryüzü süsleri (ağaç, kaya, tabela…): saydam katman, toprak üstü örtüsünün ÖNÜNE basılır. */
-export function makeDeco(level, widthPx, groundPx, T) {
-  const W = level.spec.world, R = seeded(level.spec.w * 131 + 9), wt = widthPx / T;
-  const [cv, c] = canvas(widthPx, groundPx);
-  c.setTransform(T, 0, 0, T, 0, groundPx);
-  if (drawDecoArt(c, level, wt, R)) return cv;
-  const deco = DECO[W.deco], n = Math.max(4, Math.round(wt / 4));
-  for (let i = 0; i < n; i++) {
-    const x = ((i + 0.2 + R() * 0.6) / n) * wt, s = 0.8 + R() * 0.45;
-    c.save(); c.translate(x, DECO_SINK); c.scale(s, s); c.globalAlpha = 0.95; deco(c, R); c.restore();
-  }
-  return cv;
-}
+const DECO_SINK = 0.03;  // süs tabanı üst bandın renk dönüşü çizgisine oturur (yer çizgisine göre, kare; artı = aşağı)
+const DECO_FALL = 0.4;   // altı kazılan süsün kaybolma süresi (sn)
 
 // Resimli süsler: satır -> boy (kare). 0 büyük simge, 1 küçüğü, 2 çalı, 3 kaya, 4 küçük ayrıntı, 5 tabela / direk
 const DECO_H = [1.75, 1.25, 0.7, 0.75, 0.6, 0.95];
 const DECO_MIX = [0, 2, 4, 1, 3, 0, 5, 2, 1, 4, 3, 0]; // soldan sağa dizilim sırası
 
-function drawDecoArt(c, level, wt, R) {
-  const w = level.spec.w, gap = 2.6, start = R() * 1.5;
-  for (let i = 0, x = start; x < wt - 2.2; i++, x += gap * (0.8 + R() * 0.5)) {
-    const row = DECO_MIX[(i + level.spec.s) % DECO_MIX.length], cell = atlasCell('_deco', w, row);
-    if (!cell) return i > 0;
-    const [bx0, by0, bx1, by1] = cell.box, bw = bx1 - bx0, bh = by1 - by0;
-    const h = DECO_H[row] * (0.9 + R() * 0.2), dw = (bw / bh) * h;
+/**
+ * Yeryüzü süslerinin yerleşimi (ağaç, kaya, tabela…). Her süs: x (ekranın solundan, kare), paint(c) (taban 0,0),
+ * span [a, b] (yere değen aralık, ekranın solundan, kare), gone (kaybolmaya başladığı an; yoksa null).
+ * wt: ekran genişliği (kare).
+ */
+export function layoutDeco(level, wt) {
+  const W = level.spec.world, w = level.spec.w, R = seeded(w * 131 + 9), list = [];
+  const add = (x, half0, half1, paint) => list.push({ x, span: [x + half0, x + half1], paint, gone: null });
+  if (atlasCell('_deco', w, 0)) {
+    for (let i = 0, x = R() * 1.5; x < wt - 2.2; i++, x += 2.6 * (0.8 + R() * 0.5)) {
+      const row = DECO_MIX[(i + level.spec.s) % DECO_MIX.length], cell = atlasCell('_deco', w, row);
+      if (!cell) break;
+      const [bx0, by0, bx1, by1] = cell.box, bw = bx1 - bx0, bh = by1 - by0;
+      const h = DECO_H[row] * (0.9 + R() * 0.2), dw = (bw / bh) * h, flip = R() < 0.5 ? -1 : 1;
+      const [f0, f1] = cell.base, s0 = (f0 - 0.5) * dw * flip, s1 = (f1 - 0.5) * dw * flip;
+      add(x, Math.min(s0, s1), Math.max(s0, s1), (c) => {
+        c.scale(flip, 1);
+        c.drawImage(cell.img, cell.sx + bx0, cell.sy + by0, bw, bh, -dw / 2, -h, dw, h);
+      });
+    }
+    return list;
+  }
+  const deco = DECO[W.deco], n = Math.max(4, Math.round(wt / 4));
+  for (let i = 0; i < n; i++) {
+    const x = ((i + 0.2 + R() * 0.6) / n) * wt, s = 0.8 + R() * 0.45, seed = Math.floor(R() * 1e6);
+    add(x, -0.25 * s, 0.25 * s, (c) => { c.scale(s, s); deco(c, seeded(seed)); });
+  }
+  return list;
+}
+
+/** Süsleri çizer; c kare biriminde, (0,0) yer çizgisinin sol ucu. time: oyun saati. Kaybolan süs çöker ve solar. */
+export function drawDeco(c, list, time) {
+  for (const d of list) {
+    const k = d.gone === null ? 0 : (time - d.gone) / DECO_FALL;
+    if (k >= 1) continue;
     c.save();
-    c.translate(x, DECO_SINK);
-    if (R() < 0.5) c.scale(-1, 1);
-    c.drawImage(cell.img, cell.sx + bx0, cell.sy + by0, bw, bh, -dw / 2, -h, dw, h);
+    c.translate(d.x, DECO_SINK + k * k * 0.5);
+    c.globalAlpha = 1 - k;
+    d.paint(c);
     c.restore();
   }
-  return true;
 }

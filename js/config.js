@@ -5,7 +5,7 @@
 import { deviceLanguage } from './lang/index.js';
 
 // Oyun sürümü (her değişiklikte artırılır; Android sürüm adı da buradan okunur)
-export const META = { surum: '1.6.3', ad: 'Popeye Dig Dog' };
+export const META = { surum: '1.6.5', ad: 'Popeye Dig Dog' };
 
 // ==================== REKLAM (AdMob) ====================
 export const AD_CONFIG = {
@@ -107,7 +107,7 @@ export const STAGES_PER_WORLD = 8;
 // sky: [üst, alt] · strata: 4 toprak katmanı · rim: tünel kenarı · cave: tünel içi · deco: yeryüzü süsü
 // pool: düşman türü -> ağırlık · fresh: o dünyada tanıtılan tür
 export const WORLDS = [
-  { id: 'beach', sky: ['#58bdf0', '#cdefff'], strata: ['#d8a973', '#c7935c', '#ad7a49', '#8a5d38'], rim: '#5a2f16', cave: '#2b1810', grass: '#58bb47', deco: 'palm', gem: '#3fe0ff',
+  { id: 'beach', sky: ['#58bdf0', '#cdefff'], strata: ['#d8a973', '#c7935c', '#ad7a49', '#8a5d38'], rim: '#5a2f16', cave: '#2b1810', grass: '#5cbf2e', deco: 'palm', gem: '#3fe0ff',
     pool: { mole: 4, salamander: 2 }, fresh: 'salamander', freshFrom: 2 },
   { id: 'forest', sky: ['#7fcbe6', '#e4f6d0'], strata: ['#b98a4e', '#97693a', '#76502e', '#583b24'], rim: '#33200f', cave: '#1e140c', grass: '#3f9a3a', deco: 'pine', gem: '#7dff6b',
     pool: { mole: 3, salamander: 2, worm: 3 }, fresh: 'worm', stones: 1 },
