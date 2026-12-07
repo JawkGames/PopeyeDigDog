@@ -131,12 +131,12 @@ export function makeSky(level, widthPx, groundPx, T) {
   return cv;
 }
 
-const DECO_SINK = 0.1; // süs tabanı yer çizgisinin bu kadar altında durur (kare)
+const DECO_SINK = -0.06; // süs tabanı üst bandın tepesine oturur (yer çizgisine göre, kare; eksi = yukarı), sarkan kenara taşmaz
 
 /** Yeryüzü süsleri (ağaç, kaya, tabela…): saydam katman, toprak üstü örtüsünün ÖNÜNE basılır. */
 export function makeDeco(level, widthPx, groundPx, T) {
   const W = level.spec.world, R = seeded(level.spec.w * 131 + 9), wt = widthPx / T;
-  const [cv, c] = canvas(widthPx, groundPx + (DECO_SINK + 0.05) * T);
+  const [cv, c] = canvas(widthPx, groundPx);
   c.setTransform(T, 0, 0, T, 0, groundPx);
   if (drawDecoArt(c, level, wt, R)) return cv;
   const deco = DECO[W.deco], n = Math.max(4, Math.round(wt / 4));

@@ -67,6 +67,7 @@
 | click | interface/click-button-medium | düğmeler |
 
 ## Sürümler
+- v1.6.2: Süs tabanı üst bandın tepesine alındı (`DECO_SINK = -0.06`), sarkan kenarın üstüne binmez. Kumsal toprağı eski Codex karosunun pastel/koyu tonlarına çekildi (`WORLDS.beach.strata`).
 - v1.6.1: Yeryüzü süsleri (ağaç, kaya, tabela…) gökyüzü tuvalinden ayrıldı: `makeDeco` saydam katmanı toprak üst örtüsünün önüne, karakterlerin arkasına basılır (`render.deco`). Sağdaki bölüm bayrakları kaldırıldı (`flags`, `drawFlag` silindi).
 - v1.6.0: Toprak, üst örtü ve tünel içi yeniden kodla (`js/cizim/toprak.js`; Codex zemin karoları kaldırıldı: bulanıklık, dikiş ve beyaz kesim izleri vardı). Ekran çözünürlüğünde boyanır: katman geçişli toprak, boya lekeleri, tortu çizgileri, kabartmalı çatlaklar, hacimli çakıllar, dünyaya özgü ayrıntılar (`SOIL`); üst örtü dünyaya göre (`TOP`/`TOP_OF`): kumsal kumu + kumul otu, sık çim + çiçek, kuru ot, kar + sarkıt, yosun + mantar, kül + kor, kristalli çim, altın çim. Gökyüzü ve süsler Codex resimlerinden kalır.
 - v1.5.1: Gökyüzleri ikişer ikişer yeniden üretildi (`tools/kaynak/gok1..4_ham.png`, daha yüksek çözünürlük). Süsler ızgaraya göre değil görünür parçalara göre ayrılıyor (`tools/zemin_hazirla.py` → susler): hücre sınırını aşan süs bölünmez, komşu parça karışmaz.
