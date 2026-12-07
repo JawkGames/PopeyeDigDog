@@ -7,7 +7,7 @@ import { INK, prep, TAU, circ, text, tone } from './cizim/lib.js';
 import { drawPopeye } from './cizim/popeye.js';
 import { drawEnemy, drawGhostEyes, ENEMY_COLORS } from './cizim/dusmanlar.js';
 import { drawRock, drawGem, drawTNT, drawPipe, drawLava, drawFlame, drawHarpoon, drawTreat, drawPickup } from './cizim/nesneler.js';
-import { makeSky, drawClouds } from './cizim/zemin.js';
+import { makeSky, makeDeco, drawClouds } from './cizim/zemin.js';
 import { makeDirt, makeCavePattern } from './cizim/toprak.js';
 import { drawCover } from './cizim/sahne.js';
 import { hasSprite, drawCell, drawItem, spriteInfo } from './sprites.js';
@@ -83,7 +83,8 @@ export class Render {
     this.terrain.width = this.dirt.width;
     this.terrain.height = this.dirt.height;
     this.tctx = this.terrain.getContext('2d');
-    this.sky = makeSky(L, this.W, this.oy + T, T, this.ox);
+    this.sky = makeSky(L, this.W, this.oy + T, T);
+    this.deco = makeDeco(L, this.W, this.oy + T, T);
     this.cave = makeCavePattern(this.ctx, L.spec.world.cave, T);
     this.rim = tone(L.spec.world.rim, 0);
     if (L.spec.dark) {
@@ -172,6 +173,7 @@ export class Render {
       c.fillRect(-8, ground, this.ox + 8, this.H);
       c.fillRect(this.ox + L.cols * T, ground, this.ox + 8, this.H);
     }
+    c.drawImage(this.deco, 0, 0); // ağaç, kaya, tabela: çimin önünde, karakterlerin arkasında
     c.setTransform(T, 0, 0, T, this.ox + 0.5 * T + sx, this.oy + 0.5 * T + sy);
     const at = (x, y, fn, s = 1) => { c.save(); c.translate(x, y); if (s !== 1) c.scale(s, s); fn(); c.restore(); };
 

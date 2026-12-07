@@ -1,9 +1,7 @@
-// Gökyüzü ve yeryüzü süsleri (bölüm başında bir kez üretilir, sonra resim olarak basılır).
+// Gökyüzü ve yeryüzü süsleri: iki ayrı katman (bölüm başında bir kez üretilir, sonra resim olarak basılır).
 // Toprak, üst örtü ve tünel içi: cizim/toprak.js.
 
-import { STAGES_PER_WORLD } from '../config.js';
 import { INK, LW, TAU, fs, ell, circ, rr, poly, blob, line, limb, shine, star, tone, rgba, seeded, prep } from './lib.js';
-import { drawFlag } from './nesneler.js';
 import { atlasCell } from '../sprites.js';
 
 // ---------- yeryüzü süsleri (taban 0,0; yukarı doğru büyür) ----------
@@ -82,26 +80,26 @@ export function drawClouds(c, t, widthTiles, top, night) {
   c.restore();
 }
 
-/**
- * Gökyüzü + yeryüzü süsleri (sabit kısım). Tuval ekran genişliğinde, yer çizgisine kadar.
- * groundPx: yer çizgisinin piksel yüksekliği; ox: alanın sol kenarı; T: kare boyu.
- */
-export function makeSky(level, widthPx, groundPx, T, ox) {
-  const W = level.spec.world, R = seeded(level.spec.w * 131 + 9);
+/** Boş tuval; kare birimine geçmek için: c.setTransform(T, 0, 0, T, 0, groundPx) → (0,0) yer çizgisinin sol ucu, y yukarı negatif */
+function canvas(w, h) {
   const cv = document.createElement('canvas');
-  cv.width = Math.max(2, Math.ceil(widthPx));
-  cv.height = Math.max(2, Math.ceil(groundPx));
+  cv.width = Math.max(2, Math.ceil(w));
+  cv.height = Math.max(2, Math.ceil(h));
   const c = cv.getContext('2d');
   prep(c);
+  return [cv, c];
+}
+
+/** Gökyüzü (sabit arka plan). Tuval ekran genişliğinde, yer çizgisine kadar. groundPx: yer çizgisinin piksel yüksekliği; T: kare boyu. */
+export function makeSky(level, widthPx, groundPx, T) {
+  const W = level.spec.world, R = seeded(level.spec.w * 131 + 9);
+  const [cv, c] = canvas(widthPx, groundPx);
   const sky = atlasCell('_sky', level.spec.w % 2, Math.floor(level.spec.w / 2));
   if (sky) {
     // panel: ekranı kaplayacak kadar büyütülür, ufku yer çizgisine oturur
     const k = Math.max(widthPx / sky.sw, groundPx / sky.sh), dw = sky.sw * k, dh = sky.sh * k;
     c.drawImage(sky.img, sky.sx, sky.sy, sky.sw, sky.sh, (widthPx - dw) / 2, groundPx - dh, dw, dh);
     cv.art = true;
-    c.setTransform(T, 0, 0, T, 0, groundPx);
-    drawDecoArt(c, level, widthPx / T, R);
-    flags(c, level, ox, T);
     return cv;
   }
   const g = c.createLinearGradient(0, 0, 0, groundPx);
@@ -109,7 +107,6 @@ export function makeSky(level, widthPx, groundPx, T, ox) {
   g.addColorStop(1, W.sky[1]);
   c.fillStyle = g;
   c.fillRect(0, 0, cv.width, cv.height);
-  // kare birimine geç: (0,0) = yer çizgisinin sol ucu, y yukarı negatif
   c.setTransform(T, 0, 0, T, 0, groundPx);
   const wt = widthPx / T, ht = groundPx / T;
   if (W.night) {
@@ -131,24 +128,23 @@ export function makeSky(level, widthPx, groundPx, T, ox) {
     for (let x = 0; x <= wt + 0.5; x += 0.5) c.lineTo(x, -0.3 - Math.abs(Math.sin(x * 0.55 + W.sky[0].length)) * 0.5 - Math.sin(x * 1.7) * 0.08);
     c.lineTo(wt + 0.5, 0); c.closePath(); c.fill();
   }
-  // süsler: alanın iki yanına dağılmış
-  const deco = DECO[W.deco];
-  const n = Math.max(4, Math.round(wt / 4));
-  for (let i = 0; i < n; i++) {
-    const x = ((i + 0.2 + R() * 0.6) / n) * wt;
-    const s = 0.8 + R() * 0.45;
-    c.save(); c.translate(x, 0); c.scale(s, s); c.globalAlpha = 0.95; deco(c, R); c.restore();
-  }
-  flags(c, level, ox, T);
   return cv;
 }
 
-/** Bölüm bayrakları (dünyadaki kaçıncı bölüm), yeryüzünün sağında */
-function flags(c, level, ox, T) {
-  const right = ox / T + level.cols - 0.45;
-  for (let i = 0; i <= level.spec.s && i < STAGES_PER_WORLD; i++) {
-    c.save(); c.translate(right - i * 0.42, 0); drawFlag(c, i === level.spec.s ? '#e8433c' : '#ffd34d', i === level.spec.s); c.restore();
+const DECO_SINK = 0.1; // süs tabanı yer çizgisinin bu kadar altında durur (kare)
+
+/** Yeryüzü süsleri (ağaç, kaya, tabela…): saydam katman, toprak üstü örtüsünün ÖNÜNE basılır. */
+export function makeDeco(level, widthPx, groundPx, T) {
+  const W = level.spec.world, R = seeded(level.spec.w * 131 + 9), wt = widthPx / T;
+  const [cv, c] = canvas(widthPx, groundPx + (DECO_SINK + 0.05) * T);
+  c.setTransform(T, 0, 0, T, 0, groundPx);
+  if (drawDecoArt(c, level, wt, R)) return cv;
+  const deco = DECO[W.deco], n = Math.max(4, Math.round(wt / 4));
+  for (let i = 0; i < n; i++) {
+    const x = ((i + 0.2 + R() * 0.6) / n) * wt, s = 0.8 + R() * 0.45;
+    c.save(); c.translate(x, DECO_SINK); c.scale(s, s); c.globalAlpha = 0.95; deco(c, R); c.restore();
   }
+  return cv;
 }
 
 // Resimli süsler: satır -> boy (kare). 0 büyük simge, 1 küçüğü, 2 çalı, 3 kaya, 4 küçük ayrıntı, 5 tabela / direk
@@ -159,13 +155,14 @@ function drawDecoArt(c, level, wt, R) {
   const w = level.spec.w, gap = 2.6, start = R() * 1.5;
   for (let i = 0, x = start; x < wt - 2.2; i++, x += gap * (0.8 + R() * 0.5)) {
     const row = DECO_MIX[(i + level.spec.s) % DECO_MIX.length], cell = atlasCell('_deco', w, row);
-    if (!cell) return;
+    if (!cell) return i > 0;
     const [bx0, by0, bx1, by1] = cell.box, bw = bx1 - bx0, bh = by1 - by0;
     const h = DECO_H[row] * (0.9 + R() * 0.2), dw = (bw / bh) * h;
     c.save();
-    c.translate(x, 0.12); // taban çimin içinde kalsın
+    c.translate(x, DECO_SINK);
     if (R() < 0.5) c.scale(-1, 1);
     c.drawImage(cell.img, cell.sx + bx0, cell.sy + by0, bw, bh, -dw / 2, -h, dw, h);
     c.restore();
   }
+  return true;
 }

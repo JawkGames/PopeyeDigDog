@@ -307,9 +307,3 @@ export function drawPickup(c, id, t = 0, tier = 1) {
   c.restore();
   for (let i = 0; i < tier; i++) star(c, (i - (tier - 1) / 2) * 0.17, 0.42, 0.075, 0.035, 5, -Math.PI / 2, '#ffe36b', LW * 0.5);
 }
-
-/** Bölüm bayrağı (yeryüzünde, kaçıncı bölüm olduğunu gösterir) */
-export function drawFlag(c, col, big) {
-  line(c, 0, 0, 0, big ? -0.62 : -0.44, '#5a3a1c', 0.04);
-  poly(c, big ? [[0, -0.62], [0.3, -0.52], [0, -0.4]] : [[0, -0.44], [0.2, -0.37], [0, -0.3]], col, LW * 0.7);
-}
