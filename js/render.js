@@ -9,10 +9,29 @@ import { drawEnemy, drawGhostEyes, ENEMY_COLORS } from './cizim/dusmanlar.js';
 import { drawRock, drawGem, drawTNT, drawPipe, drawLava, drawFlame, drawHarpoon, drawTreat, drawPickup } from './cizim/nesneler.js';
 import { makeDirt, makeSky, makeCavePattern, drawClouds } from './cizim/zemin.js';
 import { drawCover } from './cizim/sahne.js';
+import { hasSprite, drawCell, drawItem, spriteInfo } from './sprites.js';
 
 const RIM = 0.075;                                   // tünel kenarındaki koyu şerit
 const ROT = [-Math.PI / 2, 0, Math.PI / 2, Math.PI]; // yön -> açı
 const DARK_RES = 16;                                 // karanlık katmanı: kare başına piksel
+// Resimli Popeye'da pompa ağzının hücre içindeki yeri (0..1, yan bakış sağa). Zıpkın buradan çıkar.
+const MUZZLE_CELL = { side: [0.938, 0.532], front: [0.52, 0.72], back: [0.745, 0.16] };
+const muzzle = (view) => { const s = spriteInfo('popeye'), [fx, fy] = MUZZLE_CELL[view]; return [s.x + fx * s.size, s.y + fy * s.size]; };
+
+/** Resimli Popeye'ın o anki karesi: [sayfa, satır, sütun] */
+function popeyeFrame(p, view, cheer, t) {
+  if (p.dead) {
+    if (p.squashed) return ['popeye_eylem', 1, 2];
+    if (p.burnt) return ['popeye_eylem', 1, 3];
+    return ['popeye_eylem', 1, p.deadT < 0.6 ? 0 : 1];
+  }
+  if (cheer) return ['popeye_eylem', 2, Math.floor(t * 3) % 4];
+  if (view === 'side' && (p.harpoons.length || p.pumpT < 0.3)) {
+    const hit = p.harpoons.some((h) => h.state === 'hit');
+    return ['popeye_eylem', 0, p.pumpT < 0.15 ? (hit ? 3 : 1) : hit ? 2 : 0];
+  }
+  return ['popeye', view === 'side' ? 0 : view === 'front' ? 1 : 2, p.moving ? Math.floor(p.walkT * 4) % 4 : 0];
+}
 
 export class Render {
   constructor(canvas) {
@@ -64,7 +83,7 @@ export class Render {
     this.terrain.height = this.dirt.height;
     this.tctx = this.terrain.getContext('2d');
     this.sky = makeSky(L, this.W, this.oy + T, T, this.ox);
-    this.cave = makeCavePattern(this.ctx, L.spec.world.cave, T);
+    this.cave = makeCavePattern(this.ctx, L.spec.world.cave, T, L.spec.w);
     this.rim = tone(L.spec.world.rim, 0);
     if (L.spec.dark) {
       this.dark = document.createElement('canvas');
@@ -142,7 +161,7 @@ export class Render {
     prep(c);
     c.drawImage(this.sky, 0, 0);
     c.setTransform(T, 0, 0, T, 0, ground);
-    drawClouds(c, t, this.W / T, -ground / T, W.night);
+    if (!this.sky.art) drawClouds(c, t, this.W / T, -ground / T, W.night); // resimli gökyüzünde bulutlar zaten var
     c.setTransform(1, 0, 0, 1, sx, sy);
     c.fillStyle = this.cave;
     c.fillRect(this.ox, ground, L.cols * T, this.H - ground + 8);
@@ -189,11 +208,20 @@ export class Render {
     }
 
     // zıpkınlar
+    const art = hasSprite('popeye');
+    const pview = p.face === 0 ? 'back' : p.face === 2 ? 'front' : 'side';
     for (const h of p.harpoons) {
       c.save();
-      c.translate(p.x + DX[h.dir] * 0.3, p.y + DY[h.dir] * 0.3 + (h.dir === 1 || h.dir === 3 ? 0.1 : 0));
-      c.rotate(ROT[h.dir]);
-      drawHarpoon(c, Math.max(0.02, h.len - 0.44), t);
+      if (art && h.dir === p.face) { // resimli Popeye: pompanın ağzından
+        const [mx, my] = muzzle(pview), sx = pview === 'side' && p.lookX < 0 ? -1 : 1;
+        c.translate(p.x + mx * sx, p.y + my);
+        c.rotate(ROT[h.dir]);
+        drawHarpoon(c, Math.max(0.02, h.len - Math.abs(pview === 'side' ? mx : my) - 0.14), t);
+      } else {
+        c.translate(p.x + DX[h.dir] * 0.3, p.y + DY[h.dir] * 0.3 + (h.dir === 1 || h.dir === 3 ? 0.1 : 0));
+        c.rotate(ROT[h.dir]);
+        drawHarpoon(c, Math.max(0.02, h.len - 0.44), t);
+      }
       c.restore();
     }
 
@@ -202,16 +230,26 @@ export class Render {
     c.translate(p.x, p.y);
     let view = p.face === 0 ? 'back' : p.face === 2 ? 'front' : 'side';
     const cheer = g.state === 'clear';
-    if (p.dead) {
+    if (art) {
+      // resimli Popeye: ölüm / sevinç kareleri sayfada; yalnızca ayna, yanıp sönme ve sönerek kaybolma
+      const [sheet, row, col] = popeyeFrame(p, view, cheer, t);
+      if (p.dead) c.globalAlpha = Math.max(0, 1 - Math.max(0, (p.deadT - 1.05) / 0.4));
+      else if (!cheer && p.invuln > 0 && Math.floor(t * 14) % 2) c.globalAlpha = 0.45;
+      if ((sheet === 'popeye' ? view === 'side' : row < 2) && p.lookX < 0) c.scale(-1, 1);
+      drawCell(c, sheet, row, col);
+      if (!p.dead && !cheer && g.boosts.has('helmet')) drawItem(c, 'helmet', 0.46, 0.37, -0.22, -0.6);
+    } else if (p.dead) {
       view = 'front';
       if (p.squashed) { c.translate(0, 0.36); c.scale(1.3, 0.24); }
       else { const k = Math.min(1, p.deadT / 1.2); c.rotate(Math.sin(p.deadT * 14) * 0.3 * (1 - k)); c.scale(1 - k * 0.2, 1 - k * 0.2); }
       c.globalAlpha = Math.max(0, 1 - Math.max(0, (p.deadT - 1.05) / 0.4));
     } else if (cheer) { view = 'front'; c.translate(0, -Math.abs(Math.sin(t * 9)) * 0.08); }
     else if (p.invuln > 0 && Math.floor(t * 14) % 2) c.globalAlpha = 0.45;
-    if (view === 'side' && p.lookX < 0) c.scale(-1, 1);
-    c.scale(1.12, 1.12);
-    drawPopeye(c, { view, walk: p.walkT, moving: p.moving, pumpT: p.pumpT, helmet: g.boosts.has('helmet'), time: t, dead: p.dead, cheer });
+    if (!art) {
+      if (view === 'side' && p.lookX < 0) c.scale(-1, 1);
+      c.scale(1.12, 1.12);
+      drawPopeye(c, { view, walk: p.walkT, moving: p.moving, pumpT: p.pumpT, helmet: g.boosts.has('helmet'), time: t, dead: p.dead, cheer });
+    }
     c.restore();
     if (!p.dead && g.boosts.has('shield')) {
       c.save();

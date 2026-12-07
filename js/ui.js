@@ -48,7 +48,7 @@ function drawnURL(key, draw) {
   return urlCache.get(key);
 }
 export const boostIconURL = (id) => itemURL(id) || drawnURL(`b:${id}`, (c) => drawBoostIcon(c, id));
-const lifeURL = () => drawnURL('life', (c) => drawPopeyeHead(c));
+const lifeURL = () => (hasSprite('popeye') ? './assets/ui/popeye_bas.webp' : drawnURL('life', (c) => drawPopeyeHead(c)));
 // Resimli düşman varsa hazır dosyası kullanılır (resim çizilmiş tuval dışa aktarılamaz: 'tainted canvas')
 const foeURL = () => (hasSprite('mole') ? './assets/ui/dusman_mole.webp' : drawnURL('foe', (c) => drawEnemy(c, 'mole', { anim: 0 })));
 

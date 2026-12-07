@@ -5,6 +5,28 @@ import { ROWS, LAYER_OF_ROW, STAGES_PER_WORLD } from '../config.js';
 import { KIND } from '../world.js';
 import { INK, LW, TAU, fs, ell, circ, rr, poly, blob, line, limb, shine, star, tone, rgba, seeded, prep } from './lib.js';
 import { drawStone, drawFlag } from './nesneler.js';
+import { atlasCell } from '../sprites.js';
+
+/**
+ * Bir doku hücresinden, k kare genişliğinde tekrar eden desen. Dikiş izi kalmasın diye hücre aynalanarak 2x2 dizilir
+ * (kenarlar hep kendisiyle buluşur) ve hücre kenarındaki 3 piksellik taşma atılır. unit: tuval kare biriminde çiziliyorsa.
+ */
+function cellPattern(ctx, cell, T, k, unit) {
+  const px = Math.max(8, Math.round(T * k)), cut = 3;
+  const cv = document.createElement('canvas');
+  cv.width = px * 2; cv.height = px * 2;
+  const g = cv.getContext('2d');
+  for (const [fx, fy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {
+    g.save();
+    g.translate(fx > 0 ? 0 : px * 2, fy > 0 ? 0 : px * 2);
+    g.scale(fx, fy);
+    g.drawImage(cell.img, cell.sx + cut, cell.sy + cut, cell.sw - cut * 2, cell.sh - cut * 2, 0, 0, px, px);
+    g.restore();
+  }
+  const p = ctx.createPattern(cv, 'repeat');
+  if (unit && p.setTransform) p.setTransform(new DOMMatrix().scale(1 / T)); // kare biriminde çizilen tuval için
+  return p;
+}
 
 const BOUNDS = [0.5, 2.5, 4.5, 6.5, ROWS - 0.5]; // katman sınırları (satır birimi)
 
@@ -56,8 +78,9 @@ export function makeDirt(level, T) {
   c.setTransform(T, 0, 0, T, 0.5 * T, 0);
   const R = seeded(level.n * 977 + 5);
   const x0 = -0.5, x1 = cols - 0.5;
+  const art = Boolean(atlasCell('_terrain', 0, 0));
   for (let L = 0; L < 4; L++) {
-    c.fillStyle = W.strata[L];
+    c.fillStyle = art ? cellPattern(c, atlasCell('_terrain', spec.w, L), T, 2, true) : W.strata[L];
     c.beginPath();
     if (L === 0) c.rect(x0, BOUNDS[0] - 0.1, cols, 2.4);
     else {
@@ -69,9 +92,9 @@ export function makeDirt(level, T) {
     }
     c.fill();
   }
-  // benekler, çakıllar, dünyaya özgü süsler
+  // benekler, çakıllar, dünyaya özgü süsler (resimli dokuda zaten var)
   const under = UNDER[W.id];
-  for (let cy = 1; cy < ROWS; cy++) for (let cx = 0; cx < cols; cx++) {
+  for (let cy = 1; cy < ROWS && !art; cy++) for (let cx = 0; cx < cols; cx++) {
     const base = W.strata[LAYER_OF_ROW[cy]];
     for (let i = 0; i < 7; i++) {
       c.fillStyle = rgba(tone(base, R() < 0.5 ? -0.35 : 0.32), 0.38);
@@ -90,7 +113,7 @@ export function makeDirt(level, T) {
   // derinlik gölgesi
   const g = c.createLinearGradient(0, 5.5, 0, ROWS - 0.5);
   g.addColorStop(0, 'rgba(0,0,0,0)');
-  g.addColorStop(1, 'rgba(0,0,0,0.22)');
+  g.addColorStop(1, `rgba(0,0,0,${art ? 0.1 : 0.22})`);
   c.fillStyle = g;
   c.fillRect(x0, 5.5, cols, ROWS - 6);
   // kazılamayan taşlar
@@ -100,6 +123,21 @@ export function makeDirt(level, T) {
     c.save(); c.translate(cx, cy); drawStone(c, mixGrey(stoneCol)); c.restore();
   }
   // çim / kar / kül örtüsü
+  const grass = atlasCell('_terrain', spec.w, 4);
+  if (grass) {
+    const [bx0, by0, bx1, by1] = grass.box, bw = bx1 - bx0, bh = by1 - by0;
+    const w = 1.6, h = (bh / bw) * w, top = 0.56 - h * 0.62; // şeridin üst üçte ikisi yer çizgisinin üstünde
+    // her ikinci şerit aynalanır: kenarlar hep kendisiyle buluşur, dikiş izi kalmaz (kenardaki 3 px taşma atılır)
+    let flip = false;
+    for (let x = x0 - (R() * w); x < x1; x += w, flip = !flip) {
+      c.save();
+      c.translate(x + (flip ? w : 0), 0);
+      c.scale(flip ? -1 : 1, 1);
+      c.drawImage(grass.img, grass.sx + bx0 + 3, grass.sy + by0, bw - 6, bh, -0.005, top, w + 0.01, h);
+      c.restore();
+    }
+    return cv;
+  }
   c.beginPath();
   c.moveTo(x0, 0.6);
   let i = 0;
@@ -119,7 +157,9 @@ function mixGrey(hex) { // taş rengi: dünyanın tonuna yakın gri
 }
 
 /** Tünel içi (mağara) deseni */
-export function makeCavePattern(ctx, color, T) {
+export function makeCavePattern(ctx, color, T, w = -1) {
+  const art = w >= 0 && atlasCell('_terrain', w, 5);
+  if (art) return cellPattern(ctx, art, T, 2, false);
   const s = Math.max(16, Math.round(T * 2));
   const cv = document.createElement('canvas');
   cv.width = s; cv.height = s;
@@ -223,6 +263,17 @@ export function makeSky(level, widthPx, groundPx, T, ox) {
   cv.height = Math.max(2, Math.ceil(groundPx));
   const c = cv.getContext('2d');
   prep(c);
+  const sky = atlasCell('_sky', level.spec.w % 2, Math.floor(level.spec.w / 2));
+  if (sky) {
+    // panel: ekranı kaplayacak kadar büyütülür, ufku yer çizgisine oturur
+    const k = Math.max(widthPx / sky.sw, groundPx / sky.sh), dw = sky.sw * k, dh = sky.sh * k;
+    c.drawImage(sky.img, sky.sx, sky.sy, sky.sw, sky.sh, (widthPx - dw) / 2, groundPx - dh, dw, dh);
+    cv.art = true;
+    c.setTransform(T, 0, 0, T, 0, groundPx);
+    drawDecoArt(c, level, widthPx / T, R);
+    flags(c, level, ox, T);
+    return cv;
+  }
   const g = c.createLinearGradient(0, 0, 0, groundPx);
   g.addColorStop(0, W.sky[0]);
   g.addColorStop(1, W.sky[1]);
@@ -258,10 +309,33 @@ export function makeSky(level, widthPx, groundPx, T, ox) {
     const s = 0.8 + R() * 0.45;
     c.save(); c.translate(x, 0); c.scale(s, s); c.globalAlpha = 0.95; deco(c, R); c.restore();
   }
-  // bölüm bayrakları (dünyadaki kaçıncı bölüm)
+  flags(c, level, ox, T);
+  return cv;
+}
+
+/** Bölüm bayrakları (dünyadaki kaçıncı bölüm), yeryüzünün sağında */
+function flags(c, level, ox, T) {
   const right = ox / T + level.cols - 0.45;
   for (let i = 0; i <= level.spec.s && i < STAGES_PER_WORLD; i++) {
     c.save(); c.translate(right - i * 0.42, 0); drawFlag(c, i === level.spec.s ? '#e8433c' : '#ffd34d', i === level.spec.s); c.restore();
   }
-  return cv;
+}
+
+// Resimli süsler: satır -> boy (kare). 0 büyük simge, 1 küçüğü, 2 çalı, 3 kaya, 4 küçük ayrıntı, 5 tabela / direk
+const DECO_H = [1.75, 1.25, 0.7, 0.75, 0.6, 0.95];
+const DECO_MIX = [0, 2, 4, 1, 3, 0, 5, 2, 1, 4, 3, 0]; // soldan sağa dizilim sırası
+
+function drawDecoArt(c, level, wt, R) {
+  const w = level.spec.w, gap = 2.6, start = R() * 1.5;
+  for (let i = 0, x = start; x < wt - 2.2; i++, x += gap * (0.8 + R() * 0.5)) {
+    const row = DECO_MIX[(i + level.spec.s) % DECO_MIX.length], cell = atlasCell('_deco', w, row);
+    if (!cell) return;
+    const [bx0, by0, bx1, by1] = cell.box, bw = bx1 - bx0, bh = by1 - by0;
+    const h = DECO_H[row] * (0.9 + R() * 0.2), dw = (bw / bh) * h;
+    c.save();
+    c.translate(x, 0.12); // taban çimin içinde kalsın
+    if (R() < 0.5) c.scale(-1, 1);
+    c.drawImage(cell.img, cell.sx + bx0, cell.sy + by0, bw, bh, -dw / 2, -h, dw, h);
+    c.restore();
+  }
 }

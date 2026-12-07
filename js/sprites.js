@@ -4,6 +4,7 @@
 
 const sheets = new Map();
 let items = null; // sabit nesne sayfası: { img, cw, ch, index: ad -> hücre no, ui: Set }
+const atlases = new Map(); // _terrain, _deco, _sky gibi ızgara sayfaları
 
 /** Kayıtlı tüm sayfaları indirir (inemeyen olursa o düşman kodla çizilmeye devam eder) */
 export async function loadSprites() {
@@ -18,6 +19,7 @@ export async function loadSprites() {
     img.onload = () => {
       const sheet = { ...m, img, cw: img.width / m.cols, ch: img.height / m.rows };
       if (type === '_items') items = { ...sheet, index: new Map(m.names.map((n, i) => [n, i])), ui: new Set(m.ui || []) };
+      else if (type.startsWith('_')) atlases.set(type, sheet);
       else sheets.set(type, sheet);
       done();
     };
@@ -27,6 +29,8 @@ export async function loadSprites() {
 }
 
 export const hasSprite = (type) => sheets.has(type);
+/** Sayfanın yerleşim bilgisi { size, x, y } (yoksa undefined) */
+export const spriteInfo = (type) => sheets.get(type);
 
 /** Şişerken oyunun resmi ne kadar büyüteceği (gövdesi resimde zaten şişen sayfalarda az) */
 export function inflateScale(type, r) {
@@ -58,5 +62,23 @@ export function drawItem(c, name, w = 1, h = w, x = -w / 2, y = -h / 2) {
   const i = items.index.get(name);
   if (i === undefined) return false;
   c.drawImage(items.img, (i % items.cols) * items.cw, Math.floor(i / items.cols) * items.ch, items.cw, items.ch, x, y, w, h);
+  return true;
+}
+
+// ---------- ızgara sayfaları (zemin dokuları, süsler, gökyüzü) ----------
+/** Sayfanın c. sütun, r. satırdaki hücresi: { img, sx, sy, sw, sh, box } (box: hücre içi görünür kutu, kaynak pikselinde) */
+export function atlasCell(name, c, r) {
+  const a = atlases.get(name);
+  if (!a || c >= a.cols || r >= a.rows) return null;
+  const i = r * a.cols + c, k = a.cw / 160;
+  const b = a.boxes ? a.boxes[i].map((v) => v * k) : [0, 0, a.cw, a.ch];
+  return { img: a.img, sx: c * a.cw, sy: r * a.ch, sw: a.cw, sh: a.ch, box: b };
+}
+
+/** Bir sayfanın tek hücresi: (row, col) -> sayfadaki konumu kare birimine yerleştirir. Çizdiyse true. */
+export function drawCell(c, type, row, col) {
+  const s = sheets.get(type);
+  if (!s) return false;
+  c.drawImage(s.img, col * s.cw, row * s.ch, s.cw, s.ch, s.x, s.y, s.size, s.size);
   return true;
 }
