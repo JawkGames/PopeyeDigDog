@@ -67,6 +67,10 @@
 | click | interface/click-button-medium | düğmeler |
 
 ## Sürümler
+- v2.0.0: Tam görsel yenileme (ortak el çizimi arcade karikatür tekniği, tek birleşik paketleme aracı `tools/hepsini_hazirla.py`):
+  - Popeye kısa boylu, tombik Dig Dug (Taizo Hori) oranlarında baştan modellendi (`popeye.webp`, tek 6×4 sayfa: sağ/aşağı/yukarı yürüyüş + pompalama + 4 ölüm + 2 zafer karesi).
+  - Tüm 8 düşman (mole, salamander, worm, bat, beetle, slime, crab, phantom) 2 toplu sayfadan çıkarılarak **4 yönlü** hale getirildi (`dir4`, 9×1: sağ/sol, aşağı/ön, yukarı/arka, kızgın/ateş/kazma, 2 şişme karesi). `js/enemy.js` tüm düşmanlarda `face` yönünü (ızgara ve serbest süzülme dahil) izler; yukarı/aşağı giderken yukarı/aşağı bakar.
+  - Tüm 48 nesne/ödül/güç/dokunmatik düğme (`nesneler.webp` + `assets/ui/`), 8 dünya gökyüzü (`gok.webp`), 48 yeryüzü süsü (`susler.webp`), ana menü kapak resmi (`assets/ui/cover.webp`), HUD baş ikonu (`popeye_bas.webp`) ve Web/Android uygulama ikonları aynı çizim diliyle baştan üretildi; `css/style.css` sıcak mürekkep/parşömen arayüzle uyumlu hâle getirildi.
 - v1.7.1: Yeni kılıklı Popeye sayfaları (3 yürüyüş + 2 pompalama) yatayda %15 genişletildi, boy aynı (`yuruyus_hazirla.py` `GENIS = 1.15`). Eski sayfalara dokunulmadı.
 - v1.7.0: Pompalama yeni kılıkla, ayak pompasıyla: `popeye_pompa.webp` (yan + ön görünüş), `popeye_pompa_arka.webp` (yukarı; yere uzanan hortum `kes` ile silinir), 10'ar kare. `render.js` `PUMP_SHEET` / `PUMP_TIME`: zıpkın dışarıdayken kol yukarıda bekler, her basışta bir kez iner. Zıpkın pompanın olduğu yerden, gövdenin arkasından çıkar (`MUZZLE_CELL`). Araçta hortum halkası gibi büyük iç boşluklar silinir (`ADA_TOL`, `ADA_ALAN`).
 - v1.6.9: Popeye yürüyüşleri yeni kılıkla (beyaz tulum + kask) değişti: üç yeni GIF, her birinden 12 karelik döngü (`YONLER.ilk` döngünün başladığı kare; yan GIF'teki uçan şapka en büyük parça seçimiyle düşer). Beyaz tulum arka planla aynı renk olduğu için gövde içi ada silme kapalı (`ADA_TOL = None`): kol-gövde arası ve hortum halkasında küçük beyaz boşluklar kalır. `popeye_eylem` (yana pompalama, ölüm, sevinç), can simgesi, kapak ve ikon hâlâ eski denizci kılığında.

@@ -1,10 +1,11 @@
 // Kapak / ana menü sahnesi, logo ve uygulama ikonu (hepsi kodla çizilir).
 
 import { WORLDS } from '../config.js';
-import { INK, TAU, FONT, prep, circ, ell, line, tone, rgba, seeded } from './lib.js';
+import { INK, TAU, FONT, prep, circ, ell, line, star, tone, rgba, seeded } from './lib.js';
 import { drawPopeye } from './popeye.js';
 import { drawEnemy, drawGhostEyes, ENEMY_COLORS } from './dusmanlar.js';
 import { drawRock, drawGem, drawHarpoon } from './nesneler.js';
+import { coverArt } from '../sprites.js';
 
 /** Oyun logosu. cx: orta, top: üst kenar, size: "POPEYE" satırının punto boyu */
 export function drawLogo(c, cx, top, size) {
@@ -17,22 +18,48 @@ export function drawLogo(c, cx, top, size) {
     c.translate(cx, y);
     c.rotate(rot);
     c.font = `900 ${s}px ${FONT}`;
-    c.lineWidth = s * 0.3; c.strokeStyle = INK; c.strokeText(str, 0, s * 0.05);
-    c.lineWidth = s * 0.16; c.strokeStyle = '#ffffff'; c.strokeText(str, 0, 0);
-    const g = c.createLinearGradient(0, -s * 0.45, 0, s * 0.45);
+    c.shadowColor = 'rgba(20, 10, 4, 0.45)';
+    c.shadowBlur = s * 0.22;
+    c.shadowOffsetY = s * 0.09;
+    c.lineWidth = s * 0.3; c.strokeStyle = INK; c.strokeText(str, 0, s * 0.055);
+    c.shadowColor = 'transparent';
+    c.lineWidth = s * 0.16; c.strokeStyle = '#fff9e6'; c.strokeText(str, 0, 0);
+    const g = c.createLinearGradient(0, -s * 0.48, 0, s * 0.48);
     g.addColorStop(0, c1);
     g.addColorStop(1, c2);
     c.fillStyle = g;
     c.fillText(str, 0, 0);
     c.restore();
   };
-  row('POPEYE', top + size * 0.55, size, '#ff6a4d', '#c4261c', -0.035);
-  row('DIG DOG', top + size * 1.75, size * 1.22, '#ffe873', '#f08a12', 0.02);
+  row('POPEYE', top + size * 0.55, size, '#ff734f', '#c9231a', -0.032);
+  row('DIG DOG', top + size * 1.72, size * 1.24, '#fff07a', '#f08910', 0.02);
   c.restore();
 }
 
 /** Kapak sahnesi (yükleme ekranı ve ana menü arka planı). t: saniye */
 export function drawCover(c, W, H, t, withLogo = true) {
+  const art = coverArt();
+  if (art) {
+    c.save();
+    prep(c);
+    const k = Math.max(W / art.width, H / art.height);
+    const dw = art.width * k, dh = art.height * k;
+    const dx = (W - dw) / 2, dy = (H - dh) / 2;
+    c.drawImage(art, dx, dy, dw, dh);
+    // Elmasların üzerinde hafif canlı parıltılar
+    const spots = [[0.039, 0.67], [0.87, 0.555], [0.895, 0.885]];
+    for (let i = 0; i < spots.length; i++) {
+      const pulse = Math.max(0, Math.sin(t * 2.6 + i * 2.1));
+      if (pulse <= 0.05) continue;
+      c.globalAlpha = pulse * 0.9;
+      const sx = dx + dw * spots[i][0], sy = dy + dh * spots[i][1], r = Math.min(W, H) * 0.022 * (0.6 + pulse * 0.5);
+      star(c, sx, sy, r, r * 0.25, 4, t * 0.8 + i, '#ffffff', 0);
+    }
+    c.globalAlpha = 1;
+    if (withLogo) drawLogo(c, W / 2, H * 0.038, Math.min(H * 0.125, W * 0.082));
+    c.restore();
+    return;
+  }
   const P = WORLDS[0], R = seeded(77);
   c.save();
   prep(c);

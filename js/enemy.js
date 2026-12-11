@@ -23,6 +23,7 @@ export class Enemy {
     this.x = this.home.cx;
     this.y = this.home.cy;
     this.dir = this.home.dir;
+    this.face = this.dir >= 0 ? this.dir : 1;
     this.lookX = this.dir === 3 ? -1 : 1;
     this.state = this.spec.phase ? 'phase' : 'walk';
     this.inf = 0;
@@ -89,6 +90,7 @@ export class Enemy {
         }
         break;
       case 'run':
+        this.face = 3;
         this.lookX = -1;
         this.x -= this.speedNow * 1.35 * dt;
         if (this.x < -1) g.enemyEscaped(this);
@@ -129,6 +131,7 @@ export class Enemy {
         if (!open && w.digEdge(cx, cy, d, nt)) g.render.carve(cx, cy, nx, ny);
       }
       if (!open) g.render.carve(ox, oy, this.x, this.y);
+      this.face = d;
       if (d === 1) this.lookX = 1; else if (d === 3) this.lookX = -1;
       dist -= step / ratio;
     }
@@ -144,6 +147,7 @@ export class Enemy {
       const seen = Math.abs(p.y - this.y) < 0.6 && Math.abs(dx) <= FIRE.range && Math.abs(dx) > 0.8;
       if (seen || g.rand() < 0.04) {
         this.fireDir = seen ? (dx >= 0 ? 1 : 3) : this.lookX > 0 ? 1 : 3;
+        this.face = this.fireDir;
         this.lookX = this.fireDir === 1 ? 1 : -1;
         this.state = 'fire';
         this.fireT = 0;
@@ -153,6 +157,7 @@ export class Enemy {
     }
     if (this.spec.ghost && this.ghostCd <= 0) { this.startGhost(); return true; }
     this.dir = this.chooseDir(cx, cy);
+    if (this.dir >= 0) this.face = this.dir;
     return false;
   }
 
@@ -220,7 +225,12 @@ export class Enemy {
     if (L > 0.03) {
       this.x += (dx / L) * Math.min(L, speed * dt);
       this.y += (dy / L) * Math.min(L, speed * dt);
-      if (Math.abs(dx) > 0.05) this.lookX = dx > 0 ? 1 : -1;
+      if (Math.abs(dy) > Math.abs(dx) * 1.15) {
+        this.face = dy > 0 ? 2 : 0;
+      } else if (Math.abs(dx) > 0.05) {
+        this.lookX = dx > 0 ? 1 : -1;
+        this.face = dx > 0 ? 1 : 3;
+      }
     }
     this.x = Math.max(0, Math.min(g.world.cols - 1, this.x));
     this.y = Math.max(0, Math.min(g.world.rows - 1, this.y));

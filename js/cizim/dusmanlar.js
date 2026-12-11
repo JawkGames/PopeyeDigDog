@@ -222,6 +222,7 @@ export function drawEnemy(c, type, o) {
     c.translate(r > 0.7 ? Math.sin(o.anim * 60) * 0.015 : 0, -r * 0.06);
     c.scale(s * (1 + 0.04 * Math.sin(o.anim * 25)), s);
   }
+  if (o.buried) c.globalAlpha *= 0.68;
   if (drawSprite(c, type === 'slimelet' ? 'slime' : type, o)) { c.restore(); return; } // resmi varsa resimden
   (DRAW[type] || DRAW[type === 'slimelet' ? 'slime' : 'mole'])(c, o, 1 + r * 0.55);
   if (r > 0) shine(c, -0.13, -0.17, 0.11, 0.06, 0.22 + r * 0.3, -0.5);

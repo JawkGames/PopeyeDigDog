@@ -15,20 +15,31 @@ import { hasSprite, drawCell, drawItem, spriteInfo } from './sprites.js';
 const RIM = 0.075;                                   // tünel kenarındaki koyu şerit
 const ROT = [-Math.PI / 2, 0, Math.PI / 2, Math.PI]; // yön -> açı
 const DARK_RES = 16;                                 // karanlık katmanı: kare başına piksel
-// Resimli Popeye'da hortumun çıktığı yer (pompalama sayfasında ayak pompası; hücre içi 0..1, yan bakış sağa).
+// Resimli Popeye'da hortumun çıktığı yer (pompalama karesinde ayak pompası; hücre içi 0..1, yan bakış sağa).
 // Zıpkın Popeye'ın altına çizildiği için gövdenin arkasından çıkar.
-const MUZZLE_CELL = { side: [0.53, 0.6], front: [0.53, 0.9], back: [0.5, 0.3] };
+const MUZZLE_CELL = { side: [0.64, 0.78], front: [0.5, 0.85], back: [0.5, 0.34] };
 const muzzle = (view) => { const s = spriteInfo('popeye'), [fx, fy] = MUZZLE_CELL[view]; return [s.x + fx * s.size, s.y + fy * s.size]; };
 
 /** Resimli Popeye'ın o anki karesi: [sayfa, satır, sütun] */
-// Yürüyüş sayfaları (görünüş -> sayfa): her biri tam bir adım döngüsü; kare sayısı ve duruş karesi kayıtta (frames, idle)
 const WALK_SHEET = { side: 'popeye_yuru', front: 'popeye_on', back: 'popeye_arka' };
-// Pompalama sayfaları (görünüş -> sayfa): kol yukarıdan aşağı tek basış; her pompa basışında PUMP_TIME içinde bir kez oynar
 const PUMP_SHEET = { side: 'popeye_pompa', front: 'popeye_pompa', back: 'popeye_pompa_arka' };
-const PUMP_TIME = 0.3;
-const WALK_FRAMES = 5; // yürüyüş sayacının bir biriminde oynayan kare: yürürken sn'de 12, kazarken 7.5 (GIF'in kendi hızı 10)
+const PUMP_TIME = 0.28;
+const WALK_FRAMES = 5;
 
 function popeyeFrame(p, view, cheer, t) {
+  const info = spriteInfo('popeye');
+  if (info && info.unified) {
+    if (p.dead) {
+      if (p.squashed) return ['popeye', 3, 2];
+      if (p.burnt) return ['popeye', 3, 3];
+      return ['popeye', 3, p.deadT < 0.55 ? 0 : 1];
+    }
+    if (cheer) return ['popeye', 3, 4 + (Math.floor(t * 4) % 2)];
+    const row = view === 'front' ? 1 : view === 'back' ? 2 : 0;
+    const pumping = p.harpoons.length || p.pumpT < PUMP_TIME;
+    if (pumping) return ['popeye', row, p.pumpT < PUMP_TIME * 0.55 ? 5 : 4];
+    return ['popeye', row, p.moving ? Math.floor(p.walkT * 3.6) % 4 : 1];
+  }
   if (p.dead) {
     if (p.squashed) return ['popeye_eylem', 1, 2];
     if (p.burnt) return ['popeye_eylem', 1, 3];
@@ -234,9 +245,11 @@ export class Render {
       c.save();
       c.translate(e.x, e.y);
       if (e.wait > GHOST.wait / 2) c.globalAlpha = 0.3; // ortaya çıkınca tek sönüp yanma
-      if (e.lookX < 0) c.scale(-1, 1);
+      const eview = (e.state === 'fire' || e.state === 'inflated') ? 'side' : e.face === 0 ? 'back' : e.face === 2 ? 'front' : 'side';
+      if (eview === 'side' && e.lookX < 0) c.scale(-1, 1);
       drawEnemy(c, e.type, {
         anim: e.anim * (e.state === 'inflated' ? 0.35 : 1),
+        view: eview,
         r: e.state === 'inflated' ? Math.min(1, e.inf / e.spec.need) : 0,
         squash: e.state === 'squash',
         charge: e.state === 'fire' ? Math.min(1, e.fireT / FIRE.charge) : 0,
@@ -271,13 +284,15 @@ export class Render {
     let view = p.face === 0 ? 'back' : p.face === 2 ? 'front' : 'side';
     const cheer = g.state === 'clear';
     if (art) {
-      // resimli Popeye: ölüm / sevinç kareleri sayfada; yalnızca ayna, yanıp sönme ve sönerek kaybolma
+      // resimli Popeye: ölüm / sevinç kareleri sayfada; yalnızca yan görünüşte ayna, yanıp sönme ve sönerek kaybolma
       const [sheet, row, col] = popeyeFrame(p, view, cheer, t);
+      const info = spriteInfo('popeye');
       if (p.dead) c.globalAlpha = Math.max(0, 1 - Math.max(0, (p.deadT - 1.05) / 0.4));
       else if (!cheer && p.invuln > 0 && Math.floor(t * 14) % 2) c.globalAlpha = 0.45;
-      if ((sheet === 'popeye_eylem' ? row < 2 : view === 'side') && p.lookX < 0) c.scale(-1, 1);
+      const flip = info && info.unified ? (row === 0 && p.lookX < 0) : ((sheet === 'popeye_eylem' ? row < 2 : view === 'side') && p.lookX < 0);
+      if (flip) c.scale(-1, 1);
       drawCell(c, sheet, row, col);
-      if (!p.dead && !cheer && g.boosts.has('helmet')) drawItem(c, 'helmet', 0.46, 0.37, -0.22, -0.6);
+      if (!p.dead && !cheer && g.boosts.has('helmet')) drawItem(c, 'helmet', 0.52, 0.42, -0.26, -0.60);
     } else if (p.dead) {
       view = 'front';
       if (p.squashed) { c.translate(0, 0.36); c.scale(1.3, 0.24); }

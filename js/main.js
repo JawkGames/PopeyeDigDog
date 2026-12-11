@@ -11,7 +11,7 @@ import { UI } from './ui.js';
 import { Game } from './game.js';
 import { ads } from './ads.js';
 import { drawCover } from './cizim/sahne.js';
-import { loadSprites } from './sprites.js';
+import { loadSprites, preloadCover } from './sprites.js';
 
 const $ = (id) => document.getElementById(id);
 platform.applyBodyClass();
@@ -31,6 +31,7 @@ function paintCover() {
   const pr = Math.min(window.devicePixelRatio || 1, 2);
   for (const id of ['coverGray', 'coverColor']) {
     const cv = $(id);
+    if (!cv) continue;
     cv.width = Math.max(2, Math.round(window.innerWidth * pr));
     cv.height = Math.max(2, Math.round(window.innerHeight * pr));
     drawCover(cv.getContext('2d'), cv.width, cv.height, 0, true);
@@ -90,6 +91,7 @@ if (location.search.includes('debug')) window.__pdd = { game, ui, render, save, 
 
 // ---------- başlat ----------
 paintCover();
+preloadCover().then(() => { if ($('loading')) paintCover(); });
 requestAnimationFrame(loadingFrame);
 (async () => {
   setProgress(0.08);
