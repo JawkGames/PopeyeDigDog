@@ -38,7 +38,8 @@
 ## Android
 - Capacitor 8 + AdMob, paket `com.jawk.popeyedigdog`, yatay (sensorLandscape), gerçek tam ekran, R8 küçültme, donanım özellikleri zorunlu değil.
 - `mobil` dalına gönderince GitHub Actions derler (`.github/workflows/derle.yml`, `scripts/hazirla.js`); APK + AAB "son" sürüm sayfasına yüklenir. Ortak kuruluş anahtarıyla imzalanır.
-- İkonlar `android-res/` (şeffaf zeminli Popeye; `tools/ikon_uret.py` ile üretilir).
+- İkonlar `android-res/`: ön katman şeffaf Popeye (`tools/ikon_uret.py`), zemin + eski tip kare/yuvarlak ikonlar ve uyarlanabilir ikon XML'i `tools/magaza_uret.py` ile (güneş ışınlı sıcak zemin + toprak tepesi).
+- Mağaza görselleri `magaza/` (`tools/magaza_uret.py`): `play_ikon_512.png` (Play simgesi, tam kare), `tanitim_1024x500.png` (kapak resmi + logo).
 
 ## Sesler (hepsi CC0 — https://github.com/wyzowl/sfx-kit, OGG'ye çevrildi)
 | Dosya | Kaynak ses | Kullanım |
@@ -67,6 +68,7 @@
 | click | interface/click-button-medium | düğmeler |
 
 ## Sürümler
+- v2.0.1: Play mağaza simgesi (512) ve tanıtım görseli (1024x500) `magaza/` içinde; Android ikonuna saydam yerine güneş ışınlı zemin.
 - v2.0.0: Tam görsel yenileme (ortak el çizimi arcade karikatür tekniği, tek birleşik paketleme aracı `tools/hepsini_hazirla.py`):
   - Popeye kısa boylu, tombik Dig Dug (Taizo Hori) oranlarında baştan modellendi (`popeye.webp`, tek 6×4 sayfa: sağ/aşağı/yukarı yürüyüş + pompalama + 4 ölüm + 2 zafer karesi).
   - Tüm 8 düşman (mole, salamander, worm, bat, beetle, slime, crab, phantom) 2 toplu sayfadan çıkarılarak **4 yönlü** hale getirildi (`dir4`, 9×1: sağ/sol, aşağı/ön, yukarı/arka, kızgın/ateş/kazma, 2 şişme karesi). `js/enemy.js` tüm düşmanlarda `face` yönünü (ızgara ve serbest süzülme dahil) izler; yukarı/aşağı giderken yukarı/aşağı bakar.
